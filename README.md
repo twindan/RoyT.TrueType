@@ -21,6 +21,7 @@ To learn more about the TrueType font format and terminology used here see the [
 ## Why choose this library?
 - It can read the following tables of all fonts that exist in a standard Windows 10 installation:
     - [CMAP](https://learn.microsoft.com/en-us/typography/opentype/spec/cmap), character to glyph index mapping table
+    - [FVAR](https://learn.microsoft.com/en-us/typography/opentype/spec/fvar), variation axes and named instances
     - [KERN](https://learn.microsoft.com/en-us/typography/opentype/spec/kern), inter character spacing (kerning)
     - [NAME](https://learn.microsoft.com/en-us/typography/opentype/spec/name), multilingual strings for font names, styles, ...
     - [MAXP](https://learn.microsoft.com/en-us/typography/opentype/spec/maxp), memory requirements
@@ -31,7 +32,7 @@ To learn more about the TrueType font format and terminology used here see the [
     - [OS2](https://learn.microsoft.com/en-us/typography/opentype/spec/os2) OS/2 and Windows Metric Table
 
 - It exposes both an easy to use API to directly get useful information from these tables, but also exposes the tables themselves so you add your own interpretation of the data
-- It works on both `.Net Core 1.0` and `.Net 4.6.1` and higher by targetting `.Net standard 1.6`
+- It works on both `.Net Core` and `.Net 4.6.1` and higher by targetting `.Net standard 2.0`
 
 ## Limitations
 - This library aims to read meta-information from .ttf files, it does not give you enough information to render glyphs yourself. For that you need OpenType and HarfBuzz.

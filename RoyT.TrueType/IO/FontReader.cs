@@ -66,7 +66,7 @@ namespace RoyT.TrueType.IO
         {
             var dec = this.ReadInt16BigEndian();
             var frac = this.ReadUInt16BigEndian();
-            return dec + frac / 65535f;
+            return dec + frac / 65536f;
         }
 
         private byte[] ReadBigEndian(int count)

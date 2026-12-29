@@ -8,6 +8,11 @@
         public const string cmap = "cmap";
 
         /// <summary>
+        /// Font Variations Table
+        /// </summary>
+        public const string fvar = "fvar";
+
+        /// <summary>
         /// Kerning Table
         /// </summary>
         public const string kern = "kern";

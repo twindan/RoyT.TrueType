@@ -1,6 +1,7 @@
 ﻿using RoyT.TrueType.IO;
 using RoyT.TrueType.Tables;
 using RoyT.TrueType.Tables.Cmap;
+using RoyT.TrueType.Tables.Fvar;
 using RoyT.TrueType.Tables.Hmtx;
 using RoyT.TrueType.Tables.Kern;
 using RoyT.TrueType.Tables.Name;
@@ -49,6 +50,7 @@ namespace RoyT.TrueType
             var maxp = ReadMaxpTable(source, reader, entries);
             var os2 = ReadOs2Table(reader, entries);
             var kern = ReadKernTable(reader, entries);
+            var fvar = ReadFvarTable(reader, entries);
             var hhea = ReadHheaTable(reader, entries);
             var vhea = ReadVheaTable(reader, entries);
             var hmtx = ReadHmtxTable(reader, entries, hhea.NumberOfHMetrics, maxp.NumGlyphs);
@@ -57,6 +59,7 @@ namespace RoyT.TrueType
             return new TrueTypeFont(source, offsetTable, entries, cmap, name, kern)
             {
                 Os2Table = os2,
+                FvarTable = fvar,
                 HeadTable = head,
                 MaxpTable = maxp,
                 HheaTable = hhea,
@@ -162,6 +165,16 @@ namespace RoyT.TrueType
             return KernTable.Empty;            
         }
 
+        private static FvarTable ReadFvarTable(FontReader reader, IReadOnlyDictionary<string, TableRecordEntry> entries)
+        {
+            if (entries.TryGetValue(TrueTypeTableNames.fvar, out var entry))
+            {
+                return FvarTable.FromReader(reader, entry);
+            }
+
+            return FvarTable.Empty;
+        }
+
         private static HheaTable ReadHheaTable(FontReader reader, IReadOnlyDictionary<string, TableRecordEntry> entries)
         {
             if (entries.TryGetValue(TrueTypeTableNames.hhea, out var entry))
@@ -245,6 +258,11 @@ namespace RoyT.TrueType
         /// Contains adjustment to horizontal/vertical positions between glyphs
         /// </summary>
         public KernTable KernTable { get; }
+
+        /// <summary>
+        /// Variation axes and named instances. Both lists are empty for non-variable fonts.
+        /// </summary>
+        public FvarTable FvarTable { get; init; }
 
         /// <summary>
         /// Contains information for horizontal layout
