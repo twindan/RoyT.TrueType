@@ -8,10 +8,10 @@
     <Company />
     <Product />
     <Description>A TrueType parser for reading, glyphIds, names, descriptions, and kerning information from TrueType fonts.</Description>
-    <Copyright></Copyright>
-    <PackageLicenseUrl>https://github.com/roy-t/TrueType/blob/master/LICENSE</PackageLicenseUrl>
-    <PackageProjectUrl>https://github.com/roy-t/TrueType</PackageProjectUrl>
-    <RepositoryUrl>https://github.com/roy-t/TrueType</RepositoryUrl>
+    <Copyright/>
+    <PackageLicenseUrl>https://github.com/twindan/TrueType/blob/master/LICENSE</PackageLicenseUrl>
+    <PackageProjectUrl>https://github.com/twindan/TrueType</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/twindan/TrueType</RepositoryUrl>
     <RepositoryType />
     <PackageTags>truetype, ttf, opentype, font, fonts, parser</PackageTags>
     <AssemblyVersion>$(Version)</AssemblyVersion>
