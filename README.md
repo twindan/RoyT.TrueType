@@ -26,6 +26,7 @@ To learn more about the TrueType font format and terminology used here see the [
     - [CVAR](https://learn.microsoft.com/en-us/typography/opentype/spec/cvar), control value variations
     - [GVAR](https://learn.microsoft.com/en-us/typography/opentype/spec/gvar), glyph point variations
     - [STAT](https://learn.microsoft.com/en-us/typography/opentype/spec/stat), design axes and named style attributes
+    - [SVG](https://learn.microsoft.com/en-us/typography/opentype/spec/svg), plain and gzip-compressed SVG glyph documents
     - [POST](https://learn.microsoft.com/en-us/typography/opentype/spec/post), PostScript metrics and glyph names
     - [MVAR](https://learn.microsoft.com/en-us/typography/opentype/spec/mvar), variations of font-wide metrics
     - [VVAR](https://learn.microsoft.com/en-us/typography/opentype/spec/vvar), variations of per-glyph vertical metrics
@@ -45,6 +46,20 @@ To learn more about the TrueType font format and terminology used here see the [
 - This library aims to read meta-information from .ttf files, it does not give you enough information to render glyphs yourself. For that you need OpenType and HarfBuzz.
 
 
+
+## Reading SVG glyphs
+
+```csharp
+var font = TrueTypeFont.FromFile("Hasklig-Medium.otf");
+if (font.SvgTable.TryGetDocument(1561, out var svg))
+{
+    Console.WriteLine(svg);
+}
+```
+
+The result is the complete UTF-8 document decoded as a string. A document can describe multiple
+glyphs. Look for the element whose ID is `glyph` followed by the decimal glyph ID, such as
+`glyph1561`. The parser does not render the markup.
 
 ## Reading metric variations
 
@@ -123,3 +138,10 @@ if (font.KernTable.SubtableCount > 0)
     }
 }
 ```
+## Test fonts
+
+A few fonts are used for testing.
+
+* [Google Sans](https://fonts.google.com/specimen/Google+Sans) for various tables. OFL-1.1 license.
+* [Hasklig](https://github.com/i-tu/Hasklig) for SVG tables. OFL-1.1 license.
+

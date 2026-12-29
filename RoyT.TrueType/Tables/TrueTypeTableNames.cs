@@ -33,6 +33,11 @@
         public const string stat = "STAT";
 
         /// <summary>
+        /// Scalable Vector Graphics Table
+        /// </summary>
+        public const string svg = "SVG ";
+
+        /// <summary>
         /// PostScript Table
         /// </summary>
         public const string post = "post";

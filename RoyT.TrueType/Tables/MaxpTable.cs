@@ -11,7 +11,9 @@ namespace RoyT.TrueType.Tables
         {
             reader.Seek(entry.Offset);
 
-            var version = reader.ReadFixedBigEndian();
+            // Version16Dot16 encodes the short CFF profile as 0x00005000.
+            var rawVersion = reader.ReadUInt32BigEndian();
+            var version = rawVersion == 0x00005000 ? 0.5f : rawVersion / 65536f;
             ushort numGlyphs = reader.ReadUInt16BigEndian();
 
             if (version == 0.5f)

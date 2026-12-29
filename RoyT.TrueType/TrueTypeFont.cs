@@ -10,6 +10,7 @@ using RoyT.TrueType.Tables.Kern;
 using RoyT.TrueType.Tables.Mvar;
 using RoyT.TrueType.Tables.Name;
 using RoyT.TrueType.Tables.Stat;
+using RoyT.TrueType.Tables.Svg;
 using RoyT.TrueType.Tables.Vmtx;
 using RoyT.TrueType.Tables.Vvar;
 using System;
@@ -61,6 +62,7 @@ namespace RoyT.TrueType
             var cvar = ReadCvarTable(reader, entries, fvar.Axes.Count);
             var gvar = ReadGvarTable(reader, entries);
             var stat = ReadStatTable(reader, entries);
+            var svg = ReadSvgTable(reader, entries);
             var post = ReadPostTable(reader, entries);
             var mvar = ReadMvarTable(reader, entries);
             var vvar = ReadVvarTable(reader, entries);
@@ -77,6 +79,7 @@ namespace RoyT.TrueType
                 CvarTable = cvar,
                 GvarTable = gvar,
                 StatTable = stat,
+                SvgTable = svg,
                 PostTable = post,
                 MvarTable = mvar,
                 VvarTable = vvar,
@@ -235,6 +238,16 @@ namespace RoyT.TrueType
             return StatTable.Empty;
         }
 
+        private static SvgTable ReadSvgTable(FontReader reader, IReadOnlyDictionary<string, TableRecordEntry> entries)
+        {
+            if (entries.TryGetValue(TrueTypeTableNames.svg, out var entry))
+            {
+                return SvgTable.FromReader(reader, entry);
+            }
+
+            return SvgTable.Empty;
+        }
+
         private static PostTable ReadPostTable(FontReader reader, IReadOnlyDictionary<string, TableRecordEntry> entries)
         {
             if (entries.TryGetValue(TrueTypeTableNames.post, out var entry))
@@ -373,6 +386,11 @@ namespace RoyT.TrueType
         /// Design axes and named style attributes for static and variable fonts.
         /// </summary>
         public StatTable StatTable { get; init; }
+
+        /// <summary>
+        /// SVG documents describing individual glyphs or ranges of glyphs.
+        /// </summary>
+        public SvgTable SvgTable { get; init; }
 
         /// <summary>
         /// PostScript metrics and glyph names indexed by glyph ID.
