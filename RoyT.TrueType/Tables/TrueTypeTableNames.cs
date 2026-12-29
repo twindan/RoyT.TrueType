@@ -23,6 +23,16 @@
         public const string post = "post";
 
         /// <summary>
+        /// Metrics Variations Table
+        /// </summary>
+        public const string mvar = "MVAR";
+
+        /// <summary>
+        /// Vertical Metrics Variations Table
+        /// </summary>
+        public const string vvar = "VVAR";
+
+        /// <summary>
         /// Kerning Table
         /// </summary>
         public const string kern = "kern";

@@ -4,9 +4,11 @@ using RoyT.TrueType.Tables.Cmap;
 using RoyT.TrueType.Tables.Fvar;
 using RoyT.TrueType.Tables.Hmtx;
 using RoyT.TrueType.Tables.Kern;
+using RoyT.TrueType.Tables.Mvar;
 using RoyT.TrueType.Tables.Name;
 using RoyT.TrueType.Tables.Stat;
 using RoyT.TrueType.Tables.Vmtx;
+using RoyT.TrueType.Tables.Vvar;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -54,6 +56,8 @@ namespace RoyT.TrueType
             var fvar = ReadFvarTable(reader, entries);
             var stat = ReadStatTable(reader, entries);
             var post = ReadPostTable(reader, entries);
+            var mvar = ReadMvarTable(reader, entries);
+            var vvar = ReadVvarTable(reader, entries);
             var hhea = ReadHheaTable(reader, entries);
             var vhea = ReadVheaTable(reader, entries);
             var hmtx = ReadHmtxTable(reader, entries, hhea.NumberOfHMetrics, maxp.NumGlyphs);
@@ -65,6 +69,8 @@ namespace RoyT.TrueType
                 FvarTable = fvar,
                 StatTable = stat,
                 PostTable = post,
+                MvarTable = mvar,
+                VvarTable = vvar,
                 HeadTable = head,
                 MaxpTable = maxp,
                 HheaTable = hhea,
@@ -200,6 +206,26 @@ namespace RoyT.TrueType
             return PostTable.Empty;
         }
 
+        private static MvarTable ReadMvarTable(FontReader reader, IReadOnlyDictionary<string, TableRecordEntry> entries)
+        {
+            if (entries.TryGetValue(TrueTypeTableNames.mvar, out var entry))
+            {
+                return MvarTable.FromReader(reader, entry);
+            }
+
+            return MvarTable.Empty;
+        }
+
+        private static VvarTable ReadVvarTable(FontReader reader, IReadOnlyDictionary<string, TableRecordEntry> entries)
+        {
+            if (entries.TryGetValue(TrueTypeTableNames.vvar, out var entry))
+            {
+                return VvarTable.FromReader(reader, entry);
+            }
+
+            return VvarTable.Empty;
+        }
+
         private static HheaTable ReadHheaTable(FontReader reader, IReadOnlyDictionary<string, TableRecordEntry> entries)
         {
             if (entries.TryGetValue(TrueTypeTableNames.hhea, out var entry))
@@ -298,6 +324,16 @@ namespace RoyT.TrueType
         /// PostScript metrics and glyph names indexed by glyph ID.
         /// </summary>
         public PostTable PostTable { get; init; }
+
+        /// <summary>
+        /// Variation data for font-wide metrics.
+        /// </summary>
+        public MvarTable MvarTable { get; init; }
+
+        /// <summary>
+        /// Variation data for per-glyph vertical metrics.
+        /// </summary>
+        public VvarTable VvarTable { get; init; }
 
         /// <summary>
         /// Contains information for horizontal layout

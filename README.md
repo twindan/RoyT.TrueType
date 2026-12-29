@@ -24,6 +24,8 @@ To learn more about the TrueType font format and terminology used here see the [
     - [FVAR](https://learn.microsoft.com/en-us/typography/opentype/spec/fvar), variation axes and named instances
     - [STAT](https://learn.microsoft.com/en-us/typography/opentype/spec/stat), design axes and named style attributes
     - [POST](https://learn.microsoft.com/en-us/typography/opentype/spec/post), PostScript metrics and glyph names
+    - [MVAR](https://learn.microsoft.com/en-us/typography/opentype/spec/mvar), variations of font-wide metrics
+    - [VVAR](https://learn.microsoft.com/en-us/typography/opentype/spec/vvar), variations of per-glyph vertical metrics
     - [KERN](https://learn.microsoft.com/en-us/typography/opentype/spec/kern), inter character spacing (kerning)
     - [NAME](https://learn.microsoft.com/en-us/typography/opentype/spec/name), multilingual strings for font names, styles, ...
     - [MAXP](https://learn.microsoft.com/en-us/typography/opentype/spec/maxp), memory requirements
@@ -40,6 +42,24 @@ To learn more about the TrueType font format and terminology used here see the [
 - This library aims to read meta-information from .ttf files, it does not give you enough information to render glyphs yourself. For that you need OpenType and HarfBuzz.
 
 
+
+## Reading metric variations
+
+Both tables return unrounded adjustments in font units. Add the adjustment to the base metric.
+Pass normalized coordinates in `font.FvarTable.Axes` order, after any applicable `avar` mapping.
+For the Google Sans test font, the axes are optical size, weight and grade.
+
+```csharp
+var coordinates = new[] { -1f, 0f, 0f };
+var xHeightDelta = font.MvarTable.GetDelta("xhgt", coordinates);
+
+var vertical = font.VvarTable;
+var index = vertical.GetAdvanceHeightIndex(glyphId);
+var advanceHeightDelta = vertical.ItemVariationStore.GetDelta(index, coordinates);
+```
+
+Missing metrics return zero. For top and bottom side bearings or vertical origins, use
+`TsbMapping.GetIndex(glyphId)`, `BsbMapping.GetIndex(glyphId)` or `VOrgMapping.GetIndex(glyphId)` on the vertical table.
 
 ## Supported Cmap formats
 [Reference](https://docs.microsoft.com/en-us/typography/opentype/spec/cmap)
