@@ -12,21 +12,21 @@ namespace RoyT.TrueType.Tables
             reader.Seek(entry.Offset);
 
             var version = reader.ReadFixedBigEndian();
-            ushort numGlyphcs = reader.ReadUInt16BigEndian();
+            ushort numGlyphs = reader.ReadUInt16BigEndian();
 
             if (version == 0.5f)
             {
                 return new()
                 {
                     Version = version,
-                    NumGlyphs = numGlyphcs,
+                    NumGlyphs = numGlyphs,
                 };
             }
 
             return new()
             {
                 Version = version,
-                NumGlyphs = numGlyphcs,
+                NumGlyphs = numGlyphs,
                 MaxPoints = reader.ReadUInt16BigEndian(),
                 MaxContours = reader.ReadUInt16BigEndian(),
                 MaxCompositePoints = reader.ReadUInt16BigEndian(),
