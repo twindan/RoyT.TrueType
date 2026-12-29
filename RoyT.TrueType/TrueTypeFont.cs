@@ -53,6 +53,7 @@ namespace RoyT.TrueType
             var kern = ReadKernTable(reader, entries);
             var fvar = ReadFvarTable(reader, entries);
             var stat = ReadStatTable(reader, entries);
+            var post = ReadPostTable(reader, entries);
             var hhea = ReadHheaTable(reader, entries);
             var vhea = ReadVheaTable(reader, entries);
             var hmtx = ReadHmtxTable(reader, entries, hhea.NumberOfHMetrics, maxp.NumGlyphs);
@@ -63,6 +64,7 @@ namespace RoyT.TrueType
                 Os2Table = os2,
                 FvarTable = fvar,
                 StatTable = stat,
+                PostTable = post,
                 HeadTable = head,
                 MaxpTable = maxp,
                 HheaTable = hhea,
@@ -188,6 +190,16 @@ namespace RoyT.TrueType
             return StatTable.Empty;
         }
 
+        private static PostTable ReadPostTable(FontReader reader, IReadOnlyDictionary<string, TableRecordEntry> entries)
+        {
+            if (entries.TryGetValue(TrueTypeTableNames.post, out var entry))
+            {
+                return PostTable.FromReader(reader, entry);
+            }
+
+            return PostTable.Empty;
+        }
+
         private static HheaTable ReadHheaTable(FontReader reader, IReadOnlyDictionary<string, TableRecordEntry> entries)
         {
             if (entries.TryGetValue(TrueTypeTableNames.hhea, out var entry))
@@ -281,6 +293,11 @@ namespace RoyT.TrueType
         /// Design axes and named style attributes for static and variable fonts.
         /// </summary>
         public StatTable StatTable { get; init; }
+
+        /// <summary>
+        /// PostScript metrics and glyph names indexed by glyph ID.
+        /// </summary>
+        public PostTable PostTable { get; init; }
 
         /// <summary>
         /// Contains information for horizontal layout

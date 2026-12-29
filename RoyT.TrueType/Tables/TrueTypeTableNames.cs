@@ -18,6 +18,11 @@
         public const string stat = "STAT";
 
         /// <summary>
+        /// PostScript Table
+        /// </summary>
+        public const string post = "post";
+
+        /// <summary>
         /// Kerning Table
         /// </summary>
         public const string kern = "kern";

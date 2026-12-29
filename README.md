@@ -23,6 +23,7 @@ To learn more about the TrueType font format and terminology used here see the [
     - [CMAP](https://learn.microsoft.com/en-us/typography/opentype/spec/cmap), character to glyph index mapping table
     - [FVAR](https://learn.microsoft.com/en-us/typography/opentype/spec/fvar), variation axes and named instances
     - [STAT](https://learn.microsoft.com/en-us/typography/opentype/spec/stat), design axes and named style attributes
+    - [POST](https://learn.microsoft.com/en-us/typography/opentype/spec/post), PostScript metrics and glyph names
     - [KERN](https://learn.microsoft.com/en-us/typography/opentype/spec/kern), inter character spacing (kerning)
     - [NAME](https://learn.microsoft.com/en-us/typography/opentype/spec/name), multilingual strings for font names, styles, ...
     - [MAXP](https://learn.microsoft.com/en-us/typography/opentype/spec/maxp), memory requirements
