@@ -8,6 +8,16 @@
         public const string cmap = "cmap";
 
         /// <summary>
+        /// Color Bitmap Data Table
+        /// </summary>
+        public const string cbdt = "CBDT";
+
+        /// <summary>
+        /// Color Bitmap Location Table
+        /// </summary>
+        public const string cblc = "CBLC";
+
+        /// <summary>
         /// Font Variations Table
         /// </summary>
         public const string fvar = "fvar";

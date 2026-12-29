@@ -1,6 +1,8 @@
 ﻿using RoyT.TrueType.IO;
 using RoyT.TrueType.Tables;
 using RoyT.TrueType.Tables.Avar;
+using RoyT.TrueType.Tables.Cbdt;
+using RoyT.TrueType.Tables.Cblc;
 using RoyT.TrueType.Tables.Cmap;
 using RoyT.TrueType.Tables.Cvar;
 using RoyT.TrueType.Tables.Fvar;
@@ -53,6 +55,8 @@ namespace RoyT.TrueType
             var entries = ReadTableRecords(reader, offsetTable);
 
             var cmap = ReadCmapTable(source, reader, entries);
+            var cblc = ReadCblcTable(reader, entries);
+            var cbdt = ReadCbdtTable(reader, entries, cblc);
             var name = ReadNameTable(source, reader, entries);
             var head = ReadHeadTable(source, reader, entries);
             var maxp = ReadMaxpTable(source, reader, entries);
@@ -76,6 +80,8 @@ namespace RoyT.TrueType
             return new TrueTypeFont(source, offsetTable, entries, cmap, name, kern)
             {
                 Os2Table = os2,
+                CblcTable = cblc,
+                CbdtTable = cbdt,
                 FvarTable = fvar,
                 AvarTable = avar,
                 CvarTable = cvar,
@@ -189,6 +195,26 @@ namespace RoyT.TrueType
             }
 
             return KernTable.Empty;            
+        }
+
+        private static CblcTable ReadCblcTable(FontReader reader, IReadOnlyDictionary<string, TableRecordEntry> entries)
+        {
+            if (entries.TryGetValue(TrueTypeTableNames.cblc, out var entry))
+            {
+                return CblcTable.FromReader(reader, entry);
+            }
+
+            return CblcTable.Empty;
+        }
+
+        private static CbdtTable ReadCbdtTable(FontReader reader, IReadOnlyDictionary<string, TableRecordEntry> entries, CblcTable cblc)
+        {
+            if (entries.TryGetValue(TrueTypeTableNames.cbdt, out var entry))
+            {
+                return CbdtTable.FromReader(reader, entry, cblc);
+            }
+
+            return CbdtTable.Empty;
         }
 
         private static FvarTable ReadFvarTable(FontReader reader, IReadOnlyDictionary<string, TableRecordEntry> entries)
@@ -349,6 +375,16 @@ namespace RoyT.TrueType
         /// Contains information to get the glyph that corresponds to each supported character
         /// </summary>
         public CmapTable CmapTable { get; }
+
+        /// <summary>
+        /// Color bitmap sizes and glyph locations.
+        /// </summary>
+        public CblcTable CblcTable { get; init; }
+
+        /// <summary>
+        /// Color bitmap images and glyph metrics.
+        /// </summary>
+        public CbdtTable CbdtTable { get; init; }
 
         /// <summary>
         /// Contains the (translated) name of this font, copyright notices, etc...

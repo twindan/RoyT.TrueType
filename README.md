@@ -21,6 +21,8 @@ To learn more about the TrueType font format and terminology used here see the [
 ## Why choose this library?
 - It can read the following tables of all fonts that exist in a standard Windows 10 installation:
     - [CMAP](https://learn.microsoft.com/en-us/typography/opentype/spec/cmap), character to glyph index mapping table
+    - [CBLC](https://learn.microsoft.com/en-us/typography/opentype/spec/cblc), color bitmap sizes and glyph locations
+    - [CBDT](https://learn.microsoft.com/en-us/typography/opentype/spec/cbdt), color bitmap images and glyph metrics
     - [FVAR](https://learn.microsoft.com/en-us/typography/opentype/spec/fvar), variation axes and named instances
     - [AVAR](https://learn.microsoft.com/en-us/typography/opentype/spec/avar), normalized axis coordinate mappings
     - [CVAR](https://learn.microsoft.com/en-us/typography/opentype/spec/cvar), control value variations
@@ -47,6 +49,27 @@ To learn more about the TrueType font format and terminology used here see the [
 - This library aims to read meta-information from .ttf files, it does not give you enough information to render glyphs yourself. For that you need OpenType and HarfBuzz.
 
 
+
+## Extracting a color emoji
+
+```csharp
+using RoyT.TrueType;
+using RoyT.TrueType.Helpers;
+using System.IO;
+
+var font = TrueTypeFont.FromFile("NotoColorEmoji.ttf");
+var glyphId = GlyphHelper.GetGlyphIndex(0x1F600, font);
+if (glyphId != 0 && font.CbdtTable.TryGetBitmap(glyphId, out var bitmap) && bitmap.IsPng)
+{
+    File.WriteAllBytes("grinning-face.png", bitmap.ImageData);
+}
+```
+
+Each strike contains bitmaps for one pixel size. By default, the reader selects the first
+strike containing the glyph. To choose a size, inspect `font.CblcTable.Strikes` and pass its
+zero-based index to `TryGetBitmap(glyphId, strikeIndex, out var bitmap)`.
+Formats 17, 18 and 19 return the original PNG bytes. Other supported formats expose packed
+pixels or component records. The example looks up one Unicode code point at a time.
 
 ## Inspecting glyph substitutions
 
@@ -171,5 +194,7 @@ if (font.KernTable.SubtableCount > 0)
 A few fonts are used for testing.
 
 * [Google Sans](https://fonts.google.com/specimen/Google+Sans) for various tables. OFL-1.1 license.
+* [NotoColorEmoji](https://github.com/googlefonts/noto-emoji) for bitmap tables. OFL-1.1 license.
 * [Hasklig](https://github.com/i-tu/Hasklig) for SVG tables. OFL-1.1 license.
+
 

@@ -41,10 +41,10 @@ namespace RoyT.TrueType.Tables.Cmap
         public IReadOnlyList<SequentialMapGroup> Groups { get; }
 
 
-        public uint GetGlyphIndex(char c)
-        {
-            var charCode = (uint) c;
+        public uint GetGlyphIndex(char c) => GetGlyphIndex((uint)c);
 
+        public uint GetGlyphIndex(uint charCode)
+        {
             foreach (var group in this.Groups)
             {
                 if (group.StartCharCode <= charCode && charCode <= group.EndCharCode)
