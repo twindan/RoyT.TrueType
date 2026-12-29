@@ -11,6 +11,45 @@ namespace RoyT.TrueType.Tests
     public class FontCompatibilityTest
     {
         [Theory]
+        [InlineData(0, 78, 66)]
+        [InlineData(0, 66, 78)]
+        [InlineData(0, 77, 78)]
+        [InlineData(1, 85, 86)]
+        [InlineData(4, 95, 96)]
+        [InlineData(5, 99, 100)]
+        public void ShouldRejectTruncatedOs2Table(byte version, byte declared, int available)
+        {
+            var bytes = new byte[16 + available];
+            bytes[11] = 16;
+            bytes[15] = declared;
+            bytes[17] = version;
+            using var reader = new FontReader(new MemoryStream(bytes));
+            var entry = TableRecordEntry.FromReader(reader);
+
+            Assert.Throws<InvalidDataException>(() => Os2Table.FromReader(reader, entry));
+        }
+
+        [Theory]
+        [InlineData(68, 0)]
+        [InlineData(78, 42)]
+        public void ShouldReadBothVersionZeroOs2Layouts(byte declared, int descent)
+        {
+            const int offset = 16;
+            var bytes = new byte[offset + 78];
+            bytes[11] = offset;
+            bytes[15] = declared;
+            bytes[offset + 67] = 126;
+            bytes[offset + 77] = 42;
+
+            using var reader = new FontReader(new MemoryStream(bytes));
+            var table = Os2Table.FromReader(reader, TableRecordEntry.FromReader(reader));
+
+            Assert.Equal(126, table.UsLastCharIndex);
+            Assert.Equal(descent, table.UsWinDescent);
+            Assert.Equal(offset + declared, reader.Position);
+        }
+
+        [Theory]
         [InlineData(0, 0x80, 0x41, "\u00c4A")]
         [InlineData(1, 0x93, 0xfa, "\u65e5")]
         [InlineData(25, 0xd6, 0xd0, "\u4e2d")]

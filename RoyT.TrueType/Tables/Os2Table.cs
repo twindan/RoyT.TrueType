@@ -1,5 +1,6 @@
 ﻿using RoyT.TrueType.IO;
 using System.Collections.Generic;
+using System.IO;
 
 namespace RoyT.TrueType.Tables
 {
@@ -10,10 +11,30 @@ namespace RoyT.TrueType.Tables
     {
         public static Os2Table FromReader(FontReader reader, TableRecordEntry tableEntry)
         {
+            var available = reader.BaseStream.Length - tableEntry.Offset;
+            if (available < tableEntry.Length || tableEntry.Length < 2)
+            {
+                throw new InvalidDataException($"Invalid OS/2 table at offset {tableEntry.Offset}. Declared length is {tableEntry.Length} bytes, with {System.Math.Max(0, available)} bytes available.");
+            }
+
             reader.Seek(tableEntry.Offset);
+            var version = reader.ReadUInt16BigEndian();
+            var requiredLength = version switch
+            {
+                0 when tableEntry.Length == 68 => 68, // Legacy layout ends at usLastCharIndex.
+                0 => 78,
+                1 => 86,
+                2 or 3 or 4 => 96,
+                _ => 100
+            };
+            if (tableEntry.Length < requiredLength)
+            {
+                throw new InvalidDataException($"OS/2 version {version} requires {requiredLength} bytes, but the table declares {tableEntry.Length}.");
+            }
+
             Os2Table table = new()
             {
-                Version = reader.ReadUInt16BigEndian(),
+                Version = version,
                 XAvgCharWidth = reader.ReadInt16BigEndian(),
                 UsWeightClass = reader.ReadUInt16BigEndian(),
                 UsWidthClass = reader.ReadUInt16BigEndian(),
@@ -40,12 +61,11 @@ namespace RoyT.TrueType.Tables
                 UsLastCharIndex = reader.ReadUInt16BigEndian(),
             };
 
-            if (table.Version == 0 && tableEntry.Length == reader.Position - tableEntry.Offset)
+            if (table.Version == 0 && tableEntry.Length == 68)
             {
                 return table;
             }
 
-            // Some version 0 fonts on Windows include the following extra fields
             table = table with
             {
                 STypoAscender = reader.ReadInt16BigEndian(),
