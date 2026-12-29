@@ -1,11 +1,11 @@
 # Roy-T.TrueType
 
-*Current version: 0.2.0*  This version is a modified version that is not available on the upstream.
+*Current version: 0.3.0*, but this is a custom version that you have to build yourself.
 
 A TrueType parser for reading, glyphIds, names, descriptions, and kerning information from TrueType fonts. Supports `.NetStandard 2.0`, `.Net 4.6.1` and higher.
 
 
-You can directly add this library to your project using [NuGet](https://www.nuget.org/packages/RoyT.TrueType/):
+You can directly add the upstream version of the library (0.2.0) to your project using [NuGet](https://www.nuget.org/packages/RoyT.TrueType/):
 
 ```
 Install-Package RoyT.TrueType
@@ -197,5 +197,3 @@ A few fonts are used for testing.
 * [Google Sans](https://fonts.google.com/specimen/Google+Sans) for various tables. OFL-1.1 license.
 * [NotoColorEmoji](https://github.com/googlefonts/noto-emoji) for bitmap tables. OFL-1.1 license.
 * [Hasklig](https://github.com/i-tu/Hasklig) for SVG tables. OFL-1.1 license.
-
-
