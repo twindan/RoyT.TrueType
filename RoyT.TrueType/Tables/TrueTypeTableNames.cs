@@ -13,6 +13,11 @@
         public const string fvar = "fvar";
 
         /// <summary>
+        /// Style Attributes Table
+        /// </summary>
+        public const string stat = "STAT";
+
+        /// <summary>
         /// Kerning Table
         /// </summary>
         public const string kern = "kern";

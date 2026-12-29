@@ -22,6 +22,7 @@ To learn more about the TrueType font format and terminology used here see the [
 - It can read the following tables of all fonts that exist in a standard Windows 10 installation:
     - [CMAP](https://learn.microsoft.com/en-us/typography/opentype/spec/cmap), character to glyph index mapping table
     - [FVAR](https://learn.microsoft.com/en-us/typography/opentype/spec/fvar), variation axes and named instances
+    - [STAT](https://learn.microsoft.com/en-us/typography/opentype/spec/stat), design axes and named style attributes
     - [KERN](https://learn.microsoft.com/en-us/typography/opentype/spec/kern), inter character spacing (kerning)
     - [NAME](https://learn.microsoft.com/en-us/typography/opentype/spec/name), multilingual strings for font names, styles, ...
     - [MAXP](https://learn.microsoft.com/en-us/typography/opentype/spec/maxp), memory requirements

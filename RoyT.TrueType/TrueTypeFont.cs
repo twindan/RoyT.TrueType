@@ -5,6 +5,7 @@ using RoyT.TrueType.Tables.Fvar;
 using RoyT.TrueType.Tables.Hmtx;
 using RoyT.TrueType.Tables.Kern;
 using RoyT.TrueType.Tables.Name;
+using RoyT.TrueType.Tables.Stat;
 using RoyT.TrueType.Tables.Vmtx;
 using System;
 using System.Collections.Generic;
@@ -51,6 +52,7 @@ namespace RoyT.TrueType
             var os2 = ReadOs2Table(reader, entries);
             var kern = ReadKernTable(reader, entries);
             var fvar = ReadFvarTable(reader, entries);
+            var stat = ReadStatTable(reader, entries);
             var hhea = ReadHheaTable(reader, entries);
             var vhea = ReadVheaTable(reader, entries);
             var hmtx = ReadHmtxTable(reader, entries, hhea.NumberOfHMetrics, maxp.NumGlyphs);
@@ -60,6 +62,7 @@ namespace RoyT.TrueType
             {
                 Os2Table = os2,
                 FvarTable = fvar,
+                StatTable = stat,
                 HeadTable = head,
                 MaxpTable = maxp,
                 HheaTable = hhea,
@@ -175,6 +178,16 @@ namespace RoyT.TrueType
             return FvarTable.Empty;
         }
 
+        private static StatTable ReadStatTable(FontReader reader, IReadOnlyDictionary<string, TableRecordEntry> entries)
+        {
+            if (entries.TryGetValue(TrueTypeTableNames.stat, out var entry))
+            {
+                return StatTable.FromReader(reader, entry);
+            }
+
+            return StatTable.Empty;
+        }
+
         private static HheaTable ReadHheaTable(FontReader reader, IReadOnlyDictionary<string, TableRecordEntry> entries)
         {
             if (entries.TryGetValue(TrueTypeTableNames.hhea, out var entry))
@@ -263,6 +276,11 @@ namespace RoyT.TrueType
         /// Variation axes and named instances. Both lists are empty for non-variable fonts.
         /// </summary>
         public FvarTable FvarTable { get; init; }
+
+        /// <summary>
+        /// Design axes and named style attributes for static and variable fonts.
+        /// </summary>
+        public StatTable StatTable { get; init; }
 
         /// <summary>
         /// Contains information for horizontal layout
