@@ -38,6 +38,11 @@
         public const string svg = "SVG ";
 
         /// <summary>
+        /// Glyph Substitution Table
+        /// </summary>
+        public const string gsub = "GSUB";
+
+        /// <summary>
         /// PostScript Table
         /// </summary>
         public const string post = "post";

@@ -25,6 +25,7 @@ To learn more about the TrueType font format and terminology used here see the [
     - [AVAR](https://learn.microsoft.com/en-us/typography/opentype/spec/avar), normalized axis coordinate mappings
     - [CVAR](https://learn.microsoft.com/en-us/typography/opentype/spec/cvar), control value variations
     - [GVAR](https://learn.microsoft.com/en-us/typography/opentype/spec/gvar), glyph point variations
+    - [GSUB](https://learn.microsoft.com/en-us/typography/opentype/spec/gsub), glyph substitution rules for scripts, languages and features
     - [STAT](https://learn.microsoft.com/en-us/typography/opentype/spec/stat), design axes and named style attributes
     - [SVG](https://learn.microsoft.com/en-us/typography/opentype/spec/svg), plain and gzip-compressed SVG glyph documents
     - [POST](https://learn.microsoft.com/en-us/typography/opentype/spec/post), PostScript metrics and glyph names
@@ -46,6 +47,33 @@ To learn more about the TrueType font format and terminology used here see the [
 - This library aims to read meta-information from .ttf files, it does not give you enough information to render glyphs yourself. For that you need OpenType and HarfBuzz.
 
 
+
+## Inspecting glyph substitutions
+
+GSUB stores ordered lists. A language system selects features by index, and each feature
+references lookups. Several features can share a tag. This example lists the contextual
+alternate lookups for Hasklig's default script and language.
+
+```csharp
+var gsub = TrueTypeFont.FromFile("Hasklig-Medium.otf").GsubTable;
+var language = gsub.Scripts.Single(s => s.ScriptTag == "DFLT").DefaultLanguageSystem;
+foreach (var index in language.FeatureIndices)
+{
+    var feature = gsub.Features[index];
+    if (feature.FeatureTag == "calt")
+    {
+        foreach (var lookupIndex in feature.LookupListIndices)
+        {
+            Console.WriteLine(gsub.Lookups[lookupIndex].LookupType);
+        }
+    }
+}
+```
+
+The parser exposes all eight GSUB lookup types and version 1.1 feature variations.
+`Coverage.GetIndex(glyphId)` returns the index into a subtable's records, or -1 for an
+uncovered glyph. `SingleSubstitution.TrySubstitute` resolves a single glyph. Applying a
+sequence of contextual rules to text requires a shaping engine.
 
 ## Reading SVG glyphs
 

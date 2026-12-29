@@ -4,6 +4,7 @@ using RoyT.TrueType.Tables.Avar;
 using RoyT.TrueType.Tables.Cmap;
 using RoyT.TrueType.Tables.Cvar;
 using RoyT.TrueType.Tables.Fvar;
+using RoyT.TrueType.Tables.Gsub;
 using RoyT.TrueType.Tables.Gvar;
 using RoyT.TrueType.Tables.Hmtx;
 using RoyT.TrueType.Tables.Kern;
@@ -63,6 +64,7 @@ namespace RoyT.TrueType
             var gvar = ReadGvarTable(reader, entries);
             var stat = ReadStatTable(reader, entries);
             var svg = ReadSvgTable(reader, entries);
+            var gsub = ReadGsubTable(reader, entries);
             var post = ReadPostTable(reader, entries);
             var mvar = ReadMvarTable(reader, entries);
             var vvar = ReadVvarTable(reader, entries);
@@ -80,6 +82,7 @@ namespace RoyT.TrueType
                 GvarTable = gvar,
                 StatTable = stat,
                 SvgTable = svg,
+                GsubTable = gsub,
                 PostTable = post,
                 MvarTable = mvar,
                 VvarTable = vvar,
@@ -248,6 +251,16 @@ namespace RoyT.TrueType
             return SvgTable.Empty;
         }
 
+        private static GsubTable ReadGsubTable(FontReader reader, IReadOnlyDictionary<string, TableRecordEntry> entries)
+        {
+            if (entries.TryGetValue(TrueTypeTableNames.gsub, out var entry))
+            {
+                return GsubTable.FromReader(reader, entry);
+            }
+
+            return GsubTable.Empty;
+        }
+
         private static PostTable ReadPostTable(FontReader reader, IReadOnlyDictionary<string, TableRecordEntry> entries)
         {
             if (entries.TryGetValue(TrueTypeTableNames.post, out var entry))
@@ -391,6 +404,11 @@ namespace RoyT.TrueType
         /// SVG documents describing individual glyphs or ranges of glyphs.
         /// </summary>
         public SvgTable SvgTable { get; init; }
+
+        /// <summary>
+        /// Script, language and feature-specific glyph substitutions.
+        /// </summary>
+        public GsubTable GsubTable { get; init; }
 
         /// <summary>
         /// PostScript metrics and glyph names indexed by glyph ID.
