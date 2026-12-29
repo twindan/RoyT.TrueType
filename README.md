@@ -1,6 +1,6 @@
 # Roy-T.TrueType
 
-*Current version: 0.2.0*
+*Current version: 0.2.0*  This version is a modified version that is not available on the upstream.
 
 A TrueType parser for reading, glyphIds, names, descriptions, and kerning information from TrueType fonts. Supports `.NetStandard 2.0`, `.Net 4.6.1` and higher.
 
@@ -11,6 +11,7 @@ You can directly add this library to your project using [NuGet](https://www.nuge
 Install-Package RoyT.TrueType
 ```
 
+(this is the upstream version).
 
 
 For more information please visit my blog at http://roy-t.nl.
