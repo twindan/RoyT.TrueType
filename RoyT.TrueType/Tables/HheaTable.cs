@@ -9,7 +9,7 @@ namespace RoyT.TrueType.Tables
     {
         public static HheaTable FromReader(FontReader reader, TableRecordEntry entry)
         {
-            reader.Seek(entry.Offset);
+            using var bounds = reader.EnterTable(entry);
 
             var majorVersion = reader.ReadUInt16BigEndian();
             var minorVersion = reader.ReadUInt16BigEndian();

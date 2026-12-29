@@ -14,12 +14,12 @@ namespace RoyT.TrueType.Tables.Svg
         {
             long start = entry.Offset;
             long end = start + entry.Length;
-            if (entry.Length < 10 || end > reader.BaseStream.Length)
+            if (entry.Length < 10)
             {
                 throw new InvalidDataException("Invalid SVG table length");
             }
 
-            reader.Seek(start);
+            using var bounds = reader.EnterTable(entry);
             var version = reader.ReadUInt16BigEndian();
             if (version != 0)
             {

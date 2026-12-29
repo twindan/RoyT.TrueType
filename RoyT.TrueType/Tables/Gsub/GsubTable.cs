@@ -12,12 +12,12 @@ namespace RoyT.TrueType.Tables.Gsub
     {
         public static GsubTable FromReader(FontReader reader, TableRecordEntry entry)
         {
-            if (entry.Length < 10 || entry.Length > int.MaxValue || (long)entry.Offset + entry.Length > reader.BaseStream.Length)
+            if (entry.Length < 10 || entry.Length > int.MaxValue)
             {
                 throw new InvalidDataException("Invalid GSUB table length");
             }
 
-            reader.Seek(entry.Offset);
+            using var bounds = reader.EnterTable(entry);
             return new GsubReader(reader.ReadBytes((int)entry.Length)).ReadTable();
         }
 

@@ -13,12 +13,12 @@ namespace RoyT.TrueType.Tables.Avar
         public static AvarTable FromReader(FontReader reader, TableRecordEntry entry)
         {
             long end = (long)entry.Offset + entry.Length;
-            if (entry.Length < 8 || end > reader.BaseStream.Length)
+            if (entry.Length < 8)
             {
                 throw new InvalidDataException("Invalid avar table length");
             }
 
-            reader.Seek(entry.Offset);
+            using var bounds = reader.EnterTable(entry);
             var majorVersion = reader.ReadUInt16BigEndian();
             var minorVersion = reader.ReadUInt16BigEndian();
             if (majorVersion != 1)

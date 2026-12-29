@@ -13,6 +13,7 @@ namespace RoyT.TrueType.Tables.Cmap
             var language  = reader.ReadUInt32BigEndian();
             var numGroups = reader.ReadUInt32BigEndian();
 
+            reader.EnsureAvailable(12L * numGroups);
             var groups = new SequentialMapGroup[numGroups];
 
             for (var i = 0; i < groups.Length; i++)

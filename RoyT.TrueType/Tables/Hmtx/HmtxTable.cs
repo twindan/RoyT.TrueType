@@ -11,13 +11,12 @@ namespace RoyT.TrueType.Tables.Hmtx
     {
         public static HmtxTable FromReader(FontReader reader, TableRecordEntry entry, int metricsCount, int glyphCount)
         {
-            reader.Seek(entry.Offset);
+            using var bounds = reader.EnterTable(entry);
 
             int leftSideBearingCount = glyphCount - metricsCount;
             // Some fonts include surplus records. Only read the counts from hhea and maxp.
             var expected = 4L * metricsCount + 2L * leftSideBearingCount;
-            if (metricsCount < 0 || leftSideBearingCount < 0 || entry.Length < expected ||
-                reader.BaseStream.Length - entry.Offset < expected)
+            if (metricsCount < 0 || leftSideBearingCount < 0 || entry.Length < expected)
             {
                 throw new InvalidDataException("Invalid hmtx counts or truncated metrics");
             }

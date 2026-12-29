@@ -1,6 +1,6 @@
 ﻿using System;
 using System.Collections;
-using System.Data;
+using RoyT.TrueType.Tables;
 using System.IO;
 using System.Text;
 
@@ -16,6 +16,65 @@ namespace RoyT.TrueType.IO
             : base(stream) { }
 
         public long Position => this.BaseStream.Position;
+
+        private TableRecordEntry table;
+
+        internal TableScope EnterTable(TableRecordEntry entry)
+        {
+            entry.ValidateRange(BaseStream.Length);
+            Seek(entry.Offset);
+            return new TableScope(this, entry);
+        }
+
+        internal readonly struct TableScope : IDisposable
+        {
+            private readonly FontReader reader;
+            private readonly TableRecordEntry previous;
+
+            internal TableScope(FontReader reader, TableRecordEntry entry)
+            {
+                this.reader = reader;
+                previous = reader.table;
+                reader.table = entry;
+            }
+
+            public void Dispose() => reader.table = previous;
+        }
+
+        internal void EnsureAvailable(long count)
+        {
+            if (table != null)
+            {
+                var position = Position;
+                if (position < table.Offset || count > (long)table.Offset + table.Length - position)
+                {
+                    throw new InvalidDataException($"Cannot read {count} bytes at offset {position} in {table.Tag} table (offset {table.Offset}, length {table.Length}).");
+                }
+            }
+            else if (BaseStream.CanSeek && count > BaseStream.Length - Position)
+            {
+                throw new InvalidDataException($"Truncated font data at offset {Position}. Expected {count} bytes.");
+            }
+        }
+
+        public override byte[] ReadBytes(int count)
+        {
+            EnsureAvailable(count);
+            var bytes = base.ReadBytes(count);
+            if (bytes.Length != count)
+            {
+                throw new InvalidDataException($"Truncated font data. Expected {count} bytes, got {bytes.Length}.");
+            }
+            return bytes;
+        }
+
+        public override byte ReadByte()
+        {
+            EnsureAvailable(1);
+            return base.ReadByte();
+        }
+
+        public override sbyte ReadSByte() => unchecked((sbyte)ReadByte());
 
         public short ReadInt16BigEndian()
         {
@@ -73,7 +132,7 @@ namespace RoyT.TrueType.IO
 
         private byte[] ReadBigEndian(int count)
         {
-            var data = base.ReadBytes(count);
+            var data = ReadBytes(count);
 
             if (BitConverter.IsLittleEndian)
             {
@@ -85,6 +144,19 @@ namespace RoyT.TrueType.IO
 
         public void Seek(long offset, SeekOrigin seekOrigin = SeekOrigin.Begin)
         {            
+            if (table != null)
+            {
+                var target = seekOrigin switch
+                {
+                    SeekOrigin.Current => Position + offset,
+                    SeekOrigin.End => BaseStream.Length + offset,
+                    _ => offset
+                };
+                if (target < table.Offset || target > (long)table.Offset + table.Length)
+                {
+                    throw new InvalidDataException($"Offset {target} is outside the {table.Tag} table (offset {table.Offset}, length {table.Length}).");
+                }
+            }
             this.BaseStream.Seek(offset, seekOrigin);
         }        
     }

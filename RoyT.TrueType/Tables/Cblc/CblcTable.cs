@@ -14,12 +14,12 @@ namespace RoyT.TrueType.Tables.Cblc
         {
             long start = entry.Offset;
             long end = start + entry.Length;
-            if (entry.Length < 8 || end > reader.BaseStream.Length)
+            if (entry.Length < 8)
             {
                 throw new InvalidDataException("Invalid CBLC table length");
             }
 
-            reader.Seek(start);
+            using var bounds = reader.EnterTable(entry);
             var major = reader.ReadUInt16BigEndian();
             var minor = reader.ReadUInt16BigEndian();
             if (major != 3)

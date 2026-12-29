@@ -119,10 +119,12 @@ namespace RoyT.TrueType
 
         private static IReadOnlyDictionary<string, TableRecordEntry> ReadTableRecords(FontReader reader, OffsetTable offsetTable)
         {
+            reader.EnsureAvailable(16L * offsetTable.Tables);
             var entries = new Dictionary<string, TableRecordEntry>(offsetTable.Tables);
             for (var i = 0; i < offsetTable.Tables; i++)
             {
                 var entry = TableRecordEntry.FromReader(reader);
+                entry.ValidateRange(reader.BaseStream.Length);
                 entries.Add(entry.Tag, entry);
             }
 
@@ -133,7 +135,7 @@ namespace RoyT.TrueType
         {
             if (entries.TryGetValue(TrueTypeTableNames.cmap, out var cmapEntry))
             {
-                reader.Seek(cmapEntry.Offset);
+                using var bounds = reader.EnterTable(cmapEntry);
                 return CmapTable.FromReader(reader);
             }
 
@@ -144,9 +146,9 @@ namespace RoyT.TrueType
 
         private static NameTable ReadNameTable(string path, FontReader reader, IReadOnlyDictionary<string, TableRecordEntry> entries)
         {            
-            if (entries.TryGetValue(TrueTypeTableNames.name, out var cmapEntry))
+            if (entries.TryGetValue(TrueTypeTableNames.name, out var nameEntry))
             {
-                reader.Seek(cmapEntry.Offset);
+                using var bounds = reader.EnterTable(nameEntry);
                 return NameTable.FromReader(reader);
             }
 
@@ -190,7 +192,7 @@ namespace RoyT.TrueType
         {
             if (entries.TryGetValue(TrueTypeTableNames.kern, out var kernEntry))
             {
-                reader.Seek(kernEntry.Offset);
+                using var bounds = reader.EnterTable(kernEntry);
                 return KernTable.FromReader(reader);
             }
 

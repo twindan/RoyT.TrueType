@@ -15,12 +15,12 @@ namespace RoyT.TrueType.Tables.Gvar
         {
             long start = entry.Offset;
             long end = start + entry.Length;
-            if (entry.Length < 20 || end > reader.BaseStream.Length)
+            if (entry.Length < 20)
             {
                 throw new InvalidDataException("Invalid gvar table length");
             }
 
-            reader.Seek(start);
+            using var bounds = reader.EnterTable(entry);
             var majorVersion = reader.ReadUInt16BigEndian();
             var minorVersion = reader.ReadUInt16BigEndian();
             if (majorVersion != 1)

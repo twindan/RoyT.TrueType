@@ -13,12 +13,12 @@ namespace RoyT.TrueType.Tables.Vvar
         {
             long start = entry.Offset;
             long end = start + entry.Length;
-            if (entry.Length < 24 || end > reader.BaseStream.Length)
+            if (entry.Length < 24)
             {
                 throw new InvalidDataException("Invalid VVAR table length");
             }
 
-            reader.Seek(start);
+            using var bounds = reader.EnterTable(entry);
             var majorVersion = reader.ReadUInt16BigEndian();
             var minorVersion = reader.ReadUInt16BigEndian();
             if (majorVersion != 1)

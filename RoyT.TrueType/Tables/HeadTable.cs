@@ -9,7 +9,7 @@ namespace RoyT.TrueType.Tables
     {
         public static HeadTable FromReader(FontReader reader, TableRecordEntry entry)
         {
-            reader.Seek(entry.Offset);
+            using var bounds = reader.EnterTable(entry);
 
             var major = reader.ReadUInt16BigEndian();
             var minor = reader.ReadUInt16BigEndian();

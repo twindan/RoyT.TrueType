@@ -23,6 +23,15 @@ namespace RoyT.TrueType.Tables
             this.Length = length;
         }
 
+        internal void ValidateRange(long streamLength)
+        {
+            var available = streamLength - Offset;
+            if (available < Length)
+            {
+                throw new System.IO.InvalidDataException($"Invalid {Tag} table at offset {Offset}. Declared length is {Length} bytes, with {System.Math.Max(0, available)} bytes available.");
+            }
+        }
+
         public string Tag { get; }
         public uint Checksum { get; }
         public uint Offset { get; }

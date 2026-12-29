@@ -11,13 +11,7 @@ namespace RoyT.TrueType.Tables
     {
         public static Os2Table FromReader(FontReader reader, TableRecordEntry tableEntry)
         {
-            var available = reader.BaseStream.Length - tableEntry.Offset;
-            if (available < tableEntry.Length || tableEntry.Length < 2)
-            {
-                throw new InvalidDataException($"Invalid OS/2 table at offset {tableEntry.Offset}. Declared length is {tableEntry.Length} bytes, with {System.Math.Max(0, available)} bytes available.");
-            }
-
-            reader.Seek(tableEntry.Offset);
+            using var bounds = reader.EnterTable(tableEntry);
             var version = reader.ReadUInt16BigEndian();
             var requiredLength = version switch
             {

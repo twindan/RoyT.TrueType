@@ -1,5 +1,5 @@
 ﻿using RoyT.TrueType.IO;
-using System;
+using System.IO;
 using System.Collections.Generic;
 
 namespace RoyT.TrueType.Tables.Vmtx
@@ -11,12 +11,12 @@ namespace RoyT.TrueType.Tables.Vmtx
     {
         public static VmtxTable FromReader(FontReader reader, TableRecordEntry entry, int metricsCount, int glyphCount)
         {
-            reader.Seek(entry.Offset);
+            using var bounds = reader.EnterTable(entry);
 
             int topSideBearingCount = glyphCount - metricsCount;
-            if (entry.Length != metricsCount * 4 + topSideBearingCount * 2)
+            if (metricsCount < 0 || topSideBearingCount < 0 || entry.Length != metricsCount * 4L + topSideBearingCount * 2L)
             {
-                throw new Exception("unexpected vmtx table length");
+                throw new InvalidDataException("Invalid vmtx counts or table length");
             }
 
             List<LongVerMetric> vmetrics = new(metricsCount);

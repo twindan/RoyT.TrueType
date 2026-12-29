@@ -13,12 +13,12 @@ namespace RoyT.TrueType.Tables.Fvar
         public static FvarTable FromReader(FontReader reader, TableRecordEntry entry)
         {
             const int headerSize = 16;
-            if (entry.Length < headerSize || (long)entry.Offset + entry.Length > reader.BaseStream.Length)
+            if (entry.Length < headerSize)
             {
                 throw new InvalidDataException("Invalid fvar table length");
             }
 
-            reader.Seek(entry.Offset);
+            using var bounds = reader.EnterTable(entry);
             var majorVersion = reader.ReadUInt16BigEndian();
             var minorVersion = reader.ReadUInt16BigEndian();
             var axesArrayOffset = reader.ReadUInt16BigEndian();

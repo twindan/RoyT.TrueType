@@ -46,6 +46,10 @@ namespace RoyT.TrueType.Tables.Cmap
             }
             
             var read = reader.Position - start;
+            if (length < read)
+            {
+                throw new System.IO.InvalidDataException("The cmap format 4 length is too short for its segments.");
+            }
             var glyphCount = (length - read) / sizeof (ushort);
             var glyphIdArray = new ushort[glyphCount];
             for (var i = 0; i < glyphIdArray.Length; i++)

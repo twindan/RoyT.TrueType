@@ -9,7 +9,7 @@ namespace RoyT.TrueType.Tables
     {
         public static MaxpTable FromReader(FontReader reader, TableRecordEntry entry)
         {
-            reader.Seek(entry.Offset);
+            using var bounds = reader.EnterTable(entry);
 
             // Version16Dot16 encodes the short CFF profile as 0x00005000.
             var rawVersion = reader.ReadUInt32BigEndian();

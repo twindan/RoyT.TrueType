@@ -13,12 +13,12 @@ namespace RoyT.TrueType.Tables
         public static PostTable FromReader(FontReader reader, TableRecordEntry entry)
         {
             long end = (long)entry.Offset + entry.Length;
-            if (entry.Length < 32 || end > reader.BaseStream.Length)
+            if (entry.Length < 32)
             {
                 throw new InvalidDataException("Invalid post table length");
             }
 
-            reader.Seek(entry.Offset);
+            using var bounds = reader.EnterTable(entry);
             // Version16Dot16 encodes version 2.5 as 0x00025000, unlike Fixed.
             var version = reader.ReadUInt32BigEndian() switch
             {

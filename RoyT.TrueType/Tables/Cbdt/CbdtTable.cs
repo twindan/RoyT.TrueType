@@ -13,12 +13,12 @@ namespace RoyT.TrueType.Tables.Cbdt
     {
         public static CbdtTable FromReader(FontReader reader, TableRecordEntry entry, CblcTable locations)
         {
-            if (entry.Length < 4 || entry.Length > int.MaxValue || (long)entry.Offset + entry.Length > reader.BaseStream.Length)
+            if (entry.Length < 4 || entry.Length > int.MaxValue)
             {
                 throw new InvalidDataException("Invalid CBDT table length");
             }
 
-            reader.Seek(entry.Offset);
+            using var bounds = reader.EnterTable(entry);
             var major = reader.ReadUInt16BigEndian();
             var minor = reader.ReadUInt16BigEndian();
             if (major != 3)
