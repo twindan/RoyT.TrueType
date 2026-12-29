@@ -6,9 +6,9 @@ namespace RoyT.TrueType.Tables.Variations
     {
         public static RegionAxisCoordinates FromReader(FontReader reader) => new()
         {
-            StartCoord = reader.ReadInt16BigEndian() / 16384f,
-            PeakCoord = reader.ReadInt16BigEndian() / 16384f,
-            EndCoord = reader.ReadInt16BigEndian() / 16384f,
+            StartCoord = reader.ReadF2Dot14BigEndian(),
+            PeakCoord = reader.ReadF2Dot14BigEndian(),
+            EndCoord = reader.ReadF2Dot14BigEndian(),
         };
 
         public float StartCoord { get; init; }

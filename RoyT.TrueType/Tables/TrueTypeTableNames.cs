@@ -13,6 +13,21 @@
         public const string fvar = "fvar";
 
         /// <summary>
+        /// Axis Variations Table
+        /// </summary>
+        public const string avar = "avar";
+
+        /// <summary>
+        /// CVT Variations Table
+        /// </summary>
+        public const string cvar = "cvar";
+
+        /// <summary>
+        /// Glyph Variations Table
+        /// </summary>
+        public const string gvar = "gvar";
+
+        /// <summary>
         /// Style Attributes Table
         /// </summary>
         public const string stat = "STAT";

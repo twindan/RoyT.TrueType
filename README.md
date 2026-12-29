@@ -22,6 +22,9 @@ To learn more about the TrueType font format and terminology used here see the [
 - It can read the following tables of all fonts that exist in a standard Windows 10 installation:
     - [CMAP](https://learn.microsoft.com/en-us/typography/opentype/spec/cmap), character to glyph index mapping table
     - [FVAR](https://learn.microsoft.com/en-us/typography/opentype/spec/fvar), variation axes and named instances
+    - [AVAR](https://learn.microsoft.com/en-us/typography/opentype/spec/avar), normalized axis coordinate mappings
+    - [CVAR](https://learn.microsoft.com/en-us/typography/opentype/spec/cvar), control value variations
+    - [GVAR](https://learn.microsoft.com/en-us/typography/opentype/spec/gvar), glyph point variations
     - [STAT](https://learn.microsoft.com/en-us/typography/opentype/spec/stat), design axes and named style attributes
     - [POST](https://learn.microsoft.com/en-us/typography/opentype/spec/post), PostScript metrics and glyph names
     - [MVAR](https://learn.microsoft.com/en-us/typography/opentype/spec/mvar), variations of font-wide metrics
@@ -45,12 +48,13 @@ To learn more about the TrueType font format and terminology used here see the [
 
 ## Reading metric variations
 
-Both tables return unrounded adjustments in font units. Add the adjustment to the base metric.
-Pass normalized coordinates in `font.FvarTable.Axes` order, after any applicable `avar` mapping.
+MVAR and VVAR return unrounded adjustments in font units. Add the adjustment to the base metric.
+Pass user values to `NormalizeCoordinates` in `font.FvarTable.Axes` order. It clamps values to the
+supported ranges, normalizes around the axis defaults and applies any `avar` mappings.
 For the Google Sans test font, the axes are optical size, weight and grade.
 
 ```csharp
-var coordinates = new[] { -1f, 0f, 0f };
+var coordinates = font.NormalizeCoordinates(new[] { 17f, 400f, 0f });
 var xHeightDelta = font.MvarTable.GetDelta("xhgt", coordinates);
 
 var vertical = font.VvarTable;
@@ -60,6 +64,17 @@ var advanceHeightDelta = vertical.ItemVariationStore.GetDelta(index, coordinates
 
 Missing metrics return zero. For top and bottom side bearings or vertical origins, use
 `TsbMapping.GetIndex(glyphId)`, `BsbMapping.GetIndex(glyphId)` or `VOrgMapping.GetIndex(glyphId)` on the vertical table.
+
+## Reading glyph and control value variations
+
+`font.GvarTable.GetGlyphVariations(glyphId)` decodes the requested glyph on demand. Each tuple
+exposes its peak, optional intermediate region, point numbers, X adjustments (`Deltas`) and
+Y adjustments (`YDeltas`). Only explicit adjustments are returned. Inferring omitted points
+requires the glyph outline.
+
+`font.CvarTable.Variations` uses the same structure. Here `PointNumbers` contains control value
+indices and `Deltas` contains their adjustments. In both tables, an empty point list means
+the deltas apply to all points or control values in order.
 
 ## Supported Cmap formats
 [Reference](https://docs.microsoft.com/en-us/typography/opentype/spec/cmap)

@@ -1,7 +1,10 @@
 ﻿using RoyT.TrueType.IO;
 using RoyT.TrueType.Tables;
+using RoyT.TrueType.Tables.Avar;
 using RoyT.TrueType.Tables.Cmap;
+using RoyT.TrueType.Tables.Cvar;
 using RoyT.TrueType.Tables.Fvar;
+using RoyT.TrueType.Tables.Gvar;
 using RoyT.TrueType.Tables.Hmtx;
 using RoyT.TrueType.Tables.Kern;
 using RoyT.TrueType.Tables.Mvar;
@@ -54,6 +57,9 @@ namespace RoyT.TrueType
             var os2 = ReadOs2Table(reader, entries);
             var kern = ReadKernTable(reader, entries);
             var fvar = ReadFvarTable(reader, entries);
+            var avar = ReadAvarTable(reader, entries);
+            var cvar = ReadCvarTable(reader, entries, fvar.Axes.Count);
+            var gvar = ReadGvarTable(reader, entries);
             var stat = ReadStatTable(reader, entries);
             var post = ReadPostTable(reader, entries);
             var mvar = ReadMvarTable(reader, entries);
@@ -67,6 +73,9 @@ namespace RoyT.TrueType
             {
                 Os2Table = os2,
                 FvarTable = fvar,
+                AvarTable = avar,
+                CvarTable = cvar,
+                GvarTable = gvar,
                 StatTable = stat,
                 PostTable = post,
                 MvarTable = mvar,
@@ -184,6 +193,36 @@ namespace RoyT.TrueType
             }
 
             return FvarTable.Empty;
+        }
+
+        private static AvarTable ReadAvarTable(FontReader reader, IReadOnlyDictionary<string, TableRecordEntry> entries)
+        {
+            if (entries.TryGetValue(TrueTypeTableNames.avar, out var entry))
+            {
+                return AvarTable.FromReader(reader, entry);
+            }
+
+            return AvarTable.Empty;
+        }
+
+        private static CvarTable ReadCvarTable(FontReader reader, IReadOnlyDictionary<string, TableRecordEntry> entries, int axisCount)
+        {
+            if (entries.TryGetValue(TrueTypeTableNames.cvar, out var entry))
+            {
+                return CvarTable.FromReader(reader, entry, axisCount);
+            }
+
+            return CvarTable.Empty;
+        }
+
+        private static GvarTable ReadGvarTable(FontReader reader, IReadOnlyDictionary<string, TableRecordEntry> entries)
+        {
+            if (entries.TryGetValue(TrueTypeTableNames.gvar, out var entry))
+            {
+                return GvarTable.FromReader(reader, entry);
+            }
+
+            return GvarTable.Empty;
         }
 
         private static StatTable ReadStatTable(FontReader reader, IReadOnlyDictionary<string, TableRecordEntry> entries)
@@ -316,6 +355,21 @@ namespace RoyT.TrueType
         public FvarTable FvarTable { get; init; }
 
         /// <summary>
+        /// Axis Variations Table
+        /// </summary>
+        public AvarTable AvarTable { get; init; }
+
+        /// <summary>
+        /// CVT Variations Table
+        /// </summary>
+        public CvarTable CvarTable { get; init; }
+
+        /// <summary>
+        /// Glyph Variations Table
+        /// </summary>
+        public GvarTable GvarTable { get; init; }
+
+        /// <summary>
         /// Design axes and named style attributes for static and variable fonts.
         /// </summary>
         public StatTable StatTable { get; init; }
@@ -354,6 +408,40 @@ namespace RoyT.TrueType
         /// Vertical Metrics Table
         /// </summary>
         public VmtxTable VmtxTable { get; init; }
+
+        /// <summary>
+        /// Converts user coordinates in fvar axis order to normalized coordinates,
+        /// including any avar segment mappings.
+        /// </summary>
+        public float[] NormalizeCoordinates(IReadOnlyList<float> coordinates)
+        {
+            var axes = FvarTable.Axes;
+            if (coordinates.Count != axes.Count)
+            {
+                throw new ArgumentException("Expected one coordinate per axis", nameof(coordinates));
+            }
+
+            var normalized = new float[axes.Count];
+            var maps = AvarTable.AxisSegmentMaps;
+            for (int i = 0; i < axes.Count; i++)
+            {
+                var axis = axes[i];
+                float value = Math.Max(axis.MinValue, Math.Min(axis.MaxValue, coordinates[i]));
+                float difference = value - axis.DefaultValue;
+                float range = difference < 0 ? axis.DefaultValue - axis.MinValue : axis.MaxValue - axis.DefaultValue;
+                float coordinate = range == 0 ? 0 : (float)Math.Round(65536.0 * difference / range) / 65536f;
+                if (maps.Count == axes.Count)
+                {
+                    coordinate = maps[i].Map(coordinate);
+                }
+
+                // Convert the mapped 16.16 value to F2DOT14, rounding ties toward positive infinity.
+                int fixedValue = (int)Math.Round(coordinate * 65536.0);
+                normalized[i] = ((fixedValue + 2) >> 2) / 16384f;
+            }
+
+            return normalized;
+        }
 
         public override string ToString() => this.Source;
     }
