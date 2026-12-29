@@ -18,7 +18,7 @@ namespace RoyT.TrueType.Tables.Cmap
             return new EncodingRecord(platformId, encodingId, offset, subTable, format);
         }
 
-        private static ICmapSubtable ReadSubtable(FontReader reader, out CMapSubtableFormat format)
+        private static ICmapSubtable? ReadSubtable(FontReader reader, out CMapSubtableFormat format)
         {
             var start = reader.Position;
             format = (CMapSubtableFormat) reader.ReadUInt16BigEndian();
@@ -61,7 +61,7 @@ namespace RoyT.TrueType.Tables.Cmap
             }
         }
 
-        private EncodingRecord(Platform platformId, WindowsEncoding encodingId, uint offset, ICmapSubtable subtable, CMapSubtableFormat format)
+        private EncodingRecord(Platform platformId, WindowsEncoding encodingId, uint offset, ICmapSubtable? subtable, CMapSubtableFormat format)
         {
             this.PlatformId = platformId;
             this.WindowsEncodingId = encodingId;
@@ -76,7 +76,7 @@ namespace RoyT.TrueType.Tables.Cmap
         /// </summary>
         public WindowsEncoding WindowsEncodingId { get; }
         public uint Offset { get; }
-        public ICmapSubtable Subtable { get; }
+        public ICmapSubtable? Subtable { get; }
         public CMapSubtableFormat Format { get; }
     }
 }

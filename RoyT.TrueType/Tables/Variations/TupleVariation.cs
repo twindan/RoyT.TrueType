@@ -10,20 +10,20 @@ namespace RoyT.TrueType.Tables.Variations
     /// </summary>
     public sealed class TupleVariation
     {
-        public IReadOnlyList<float> PeakTuple { get; init; }
-        public IReadOnlyList<float> IntermediateStartTuple { get; init; }
-        public IReadOnlyList<float> IntermediateEndTuple { get; init; }
+        public IReadOnlyList<float> PeakTuple { get; init; } = [];
+        public IReadOnlyList<float> IntermediateStartTuple { get; init; } = [];
+        public IReadOnlyList<float> IntermediateEndTuple { get; init; } = [];
 
         /// <summary>
         /// Glyph point numbers or CVT indices. An empty list denotes all points or values.
         /// </summary>
-        public IReadOnlyList<int> PointNumbers { get; init; }
+        public IReadOnlyList<int> PointNumbers { get; init; } = [];
 
         /// <summary>
         /// CVT deltas for cvar, or X deltas for gvar.
         /// </summary>
-        public IReadOnlyList<short> Deltas { get; init; }
-        public IReadOnlyList<short> YDeltas { get; init; }
+        public IReadOnlyList<short> Deltas { get; init; } = [];
+        public IReadOnlyList<short> YDeltas { get; init; } = [];
 
         internal static float[] ReadTuple(FontReader reader, int axisCount, long end)
         {
@@ -43,7 +43,7 @@ namespace RoyT.TrueType.Tables.Variations
 
         // The cvar offset includes its four version bytes. Glyph offsets start at the count.
         internal static TupleVariation[] ReadStore(FontReader reader, long start, long end, int axisCount,
-            IReadOnlyList<IReadOnlyList<float>> sharedTuples = null)
+            IReadOnlyList<IReadOnlyList<float>>? sharedTuples = null)
         {
             bool isGlyph = sharedTuples != null;
             if (reader.Position + 4 > end || axisCount < 0 || axisCount > ushort.MaxValue)
@@ -84,7 +84,7 @@ namespace RoyT.TrueType.Tables.Variations
                 {
                     peak = ReadTuple(reader, axisCount, dataStart);
                 }
-                else if (isGlyph && (index & 0xfff) < sharedTuples.Count)
+                else if (sharedTuples != null && (index & 0xfff) < sharedTuples.Count)
                 {
                     peak = sharedTuples[index & 0xfff];
                 }

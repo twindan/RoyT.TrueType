@@ -56,7 +56,7 @@ namespace RoyT.TrueType.Tables.Variations
             return new() { RegionIndexes = indices, DeltaSets = rows };
         }
 
-        public IReadOnlyList<ushort> RegionIndexes { get; init; }
-        public IReadOnlyList<IReadOnlyList<int>> DeltaSets { get; init; }
+        public IReadOnlyList<ushort> RegionIndexes { get; init; } = [];
+        public IReadOnlyList<IReadOnlyList<int>> DeltaSets { get; init; } = [];
     }
 }

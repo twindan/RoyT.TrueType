@@ -28,7 +28,7 @@ namespace RoyT.TrueType.Tests
             var normalized = font.NormalizeCoordinates(new[] { 17.5f, 500f, 0f });
             Assert.Equal(0x1fa3 / 16384f, normalized[1]);
             Assert.InRange(font.MvarTable.GetDelta("xhgt", normalized), 15f, 16f);
-            Assert.Same(CvarTable.Empty, font.CvarTable);
+            Assert.Null(font.CvarTable);
         }
 
         [Fact]

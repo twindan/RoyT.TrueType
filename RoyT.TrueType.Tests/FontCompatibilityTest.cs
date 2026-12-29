@@ -1,4 +1,7 @@
+using System;
+using System.Globalization;
 using System.IO;
+using RoyT.TrueType.Helpers;
 using RoyT.TrueType.IO;
 using RoyT.TrueType.Tables;
 using RoyT.TrueType.Tables.Hmtx;
@@ -10,6 +13,63 @@ namespace RoyT.TrueType.Tests
 {
     public class FontCompatibilityTest
     {
+        [Fact]
+        public void ShouldReturnNullForAbsentTables()
+        {
+            var bytes = new byte[12];
+            bytes[1] = 1; // sfnt version 1.0, no table records
+            using var reader = new FontReader(new MemoryStream(bytes));
+            var font = TrueTypeFont.FromStream(reader, "empty");
+
+            Assert.Empty(font.TableRecordEntries);
+            Assert.Null(font.CmapTable);
+            Assert.Null(font.NameTable);
+            Assert.Null(font.HeadTable);
+            Assert.Null(font.MaxpTable);
+            Assert.Null(font.Os2Table);
+            Assert.Null(font.KernTable);
+            Assert.Null(font.FvarTable);
+            Assert.Null(font.AvarTable);
+            Assert.Null(font.GvarTable);
+            Assert.Null(font.StatTable);
+            Assert.Null(font.GsubTable);
+            Assert.Null(font.PostTable);
+            Assert.Null(font.MvarTable);
+            Assert.Null(font.HheaTable);
+            Assert.Null(font.VheaTable);
+            Assert.Null(font.HmtxTable);
+            Assert.Null(font.VmtxTable);
+
+            Assert.Equal(0u, GlyphHelper.GetGlyphIndex('A', font));
+            Assert.Equal(0u, GlyphHelper.GetGlyphIndex(0x1F600, font));
+            Assert.Equal(0f, KerningHelper.GetHorizontalKerning('A', 'V', font));
+            Assert.Empty(NameHelper.GetName(NameId.FontSubfamilyName, CultureInfo.InvariantCulture, font));
+            Assert.Empty(font.NormalizeCoordinates([]));
+            Assert.Throws<ArgumentException>(() => font.NormalizeCoordinates([1f]));
+        }
+
+        [Fact]
+        public void ShouldKeepDirectoryRecordsWhenCompanionTablesAreMissing()
+        {
+            var tags = new[] { "CBDT", "cvar", "hmtx", "vmtx" };
+            var bytes = new byte[12 + 16 * tags.Length];
+            bytes[1] = 1;
+            bytes[5] = (byte)tags.Length;
+            for (int i = 0; i < tags.Length; i++)
+            {
+                System.Text.Encoding.ASCII.GetBytes(tags[i]).CopyTo(bytes, 12 + i * 16);
+            }
+
+            using var reader = new FontReader(new MemoryStream(bytes));
+            var font = TrueTypeFont.FromStream(reader, "partial");
+
+            Assert.All(tags, tag => Assert.True(font.TableRecordEntries.ContainsKey(tag)));
+            Assert.Null(font.CbdtTable);
+            Assert.Null(font.CvarTable);
+            Assert.Null(font.HmtxTable);
+            Assert.Null(font.VmtxTable);
+        }
+
         [Theory]
         [InlineData(0, 78, 66)]
         [InlineData(0, 66, 78)]

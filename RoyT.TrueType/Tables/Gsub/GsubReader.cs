@@ -121,7 +121,7 @@ namespace RoyT.TrueType.Tables.Gsub
             LanguageSystems = ReadArray(start + 4, U16(start + 2), 6, p => ReadLanguage(Tag(p), Offset(start, p + 4))),
         };
 
-        private LanguageSystem ReadLanguage(string tag, int start)
+        private LanguageSystem ReadLanguage(string? tag, int start)
         {
             var required = U16(start + 2);
             var indices = Values(start + 4);

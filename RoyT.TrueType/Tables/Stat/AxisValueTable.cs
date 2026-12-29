@@ -7,7 +7,7 @@ namespace RoyT.TrueType.Tables.Stat
 {
     public sealed class AxisValueTable
     {
-        internal static AxisValueTable FromReader(FontReader reader, ushort axisCount, long end)
+        internal static AxisValueTable? FromReader(FontReader reader, ushort axisCount, long end)
         {
             var format = reader.ReadUInt16BigEndian();
             if (format < 1 || format > 4)

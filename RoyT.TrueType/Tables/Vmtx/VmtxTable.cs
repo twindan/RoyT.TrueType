@@ -46,12 +46,12 @@ namespace RoyT.TrueType.Tables.Vmtx
         /// <summary>
         /// Paired advance width and left side bearing values for each glyph. Records are indexed by glyph ID.
         /// </summary>
-        public IReadOnlyList<LongVerMetric> VMetrics { get; init; }
+        public IReadOnlyList<LongVerMetric> VMetrics { get; init; } = [];
 
         /// <summary>
         /// Optional array for glyphs not in VMetrics. Their TopSideBearing is equal to the TopSideBearing
         /// of the last entry in VMetrics
         /// </summary>
-        public IReadOnlyList<short> TopSideBearings { get; init; }
+        public IReadOnlyList<short> TopSideBearings { get; init; } = [];
     }
 }

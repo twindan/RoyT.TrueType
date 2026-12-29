@@ -8,7 +8,7 @@ namespace RoyT.TrueType.Tables.Cbdt
 {
     public sealed class GlyphBitmap
     {
-        internal static GlyphBitmap FromReader(FontReader reader, BitmapSize strike, IndexSubtable index)
+        internal static GlyphBitmap? FromReader(FontReader reader, BitmapSize strike, IndexSubtable index)
         {
             long length = reader.BaseStream.Length;
             var format = index.ImageFormat;
@@ -24,12 +24,14 @@ namespace RoyT.TrueType.Tables.Cbdt
                 return null;
             }
 
-            if (metricsSize > length || (metricsSize == 0 && index.BigMetrics == null))
+            if (metricsSize > length)
             {
                 throw new InvalidDataException("Missing CBDT glyph metrics");
             }
 
-            var metrics = metricsSize == 0 ? index.BigMetrics : BitmapGlyphMetrics.FromReader(reader, metricsSize == 8);
+            var metrics = metricsSize == 0
+                ? index.BigMetrics ?? throw new InvalidDataException("Missing CBDT glyph metrics")
+                : BitmapGlyphMetrics.FromReader(reader, metricsSize == 8);
             if (format == 8 || format == 9)
             {
                 // Format 8 has one padding byte following the small metrics.
@@ -92,9 +94,9 @@ namespace RoyT.TrueType.Tables.Cbdt
             };
         }
 
-        public BitmapSize Strike { get; init; }
+        public required BitmapSize Strike { get; init; }
         public ushort ImageFormat { get; init; }
-        public BitmapGlyphMetrics Metrics { get; init; }
+        public required BitmapGlyphMetrics Metrics { get; init; }
         public bool IsPng => ImageFormat is 17 or 18 or 19;
 
         /// <summary>

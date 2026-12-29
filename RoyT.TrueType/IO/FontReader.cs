@@ -17,7 +17,7 @@ namespace RoyT.TrueType.IO
 
         public long Position => this.BaseStream.Position;
 
-        private TableRecordEntry table;
+        private TableRecordEntry? table;
 
         internal TableScope EnterTable(TableRecordEntry entry)
         {
@@ -29,7 +29,7 @@ namespace RoyT.TrueType.IO
         internal readonly struct TableScope : IDisposable
         {
             private readonly FontReader reader;
-            private readonly TableRecordEntry previous;
+            private readonly TableRecordEntry? previous;
 
             internal TableScope(FontReader reader, TableRecordEntry entry)
             {

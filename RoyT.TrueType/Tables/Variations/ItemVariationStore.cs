@@ -50,7 +50,7 @@ namespace RoyT.TrueType.Tables.Variations
                 regions[i] = axes;
             }
 
-            var data = new ItemVariationData[count];
+            var data = new ItemVariationData?[count];
             var byOffset = new Dictionary<uint, ItemVariationData>();
             for (int i = 0; i < count; i++)
             {
@@ -78,20 +78,16 @@ namespace RoyT.TrueType.Tables.Variations
             return new() { Format = format, AxisCount = axisCount, Regions = regions, ItemVariationData = data };
         }
 
-        public static ItemVariationStore Empty { get; } = new()
-        {
-            Regions = Array.Empty<IReadOnlyList<RegionAxisCoordinates>>(),
-            ItemVariationData = Array.Empty<ItemVariationData>(),
-        };
+        public static ItemVariationStore Empty { get; } = new();
 
         public ushort Format { get; init; }
         public ushort AxisCount { get; init; }
-        public IReadOnlyList<IReadOnlyList<RegionAxisCoordinates>> Regions { get; init; }
+        public IReadOnlyList<IReadOnlyList<RegionAxisCoordinates>> Regions { get; init; } = [];
 
         /// <summary>
         /// Subtables indexed by outer index. A null offset has no variation data.
         /// </summary>
-        public IReadOnlyList<ItemVariationData> ItemVariationData { get; init; }
+        public IReadOnlyList<ItemVariationData?> ItemVariationData { get; init; } = [];
 
         /// <summary>
         /// Returns the unrounded adjustment for normalized coordinates in fvar axis order.

@@ -31,7 +31,7 @@ namespace RoyT.TrueType.Tables.Fvar
         /// <summary>
         /// User coordinates in the same order as FvarTable.Axes.
         /// </summary>
-        public IReadOnlyList<float> Coordinates { get; init; }
+        public IReadOnlyList<float> Coordinates { get; init; } = [];
         public ushort? PostScriptNameId { get; init; }
     }
 }

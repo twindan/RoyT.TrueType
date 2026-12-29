@@ -56,14 +56,14 @@ namespace RoyT.TrueType.Tables.Cblc
             return strike;
         }
 
-        public SbitLineMetrics Horizontal { get; init; }
-        public SbitLineMetrics Vertical { get; init; }
+        public required SbitLineMetrics Horizontal { get; init; }
+        public required SbitLineMetrics Vertical { get; init; }
         public ushort StartGlyphIndex { get; init; }
         public ushort EndGlyphIndex { get; init; }
         public byte PpemX { get; init; }
         public byte PpemY { get; init; }
         public byte BitDepth { get; init; }
         public sbyte Flags { get; init; }
-        public IReadOnlyList<IndexSubtable> IndexSubtables { get; init; }
+        public IReadOnlyList<IndexSubtable> IndexSubtables { get; init; } = [];
     }
 }

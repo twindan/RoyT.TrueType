@@ -9,6 +9,11 @@ namespace RoyT.TrueType.Helpers
         /// </summary>
         public static uint GetGlyphIndex(uint codePoint, TrueTypeFont font)
         {
+            if (font.CmapTable == null)
+            {
+                return 0;
+            }
+
             if (codePoint <= char.MaxValue)
             {
                 return GetGlyphIndex((char)codePoint, font);
@@ -34,6 +39,11 @@ namespace RoyT.TrueType.Helpers
         /// </summary>        
         public static uint GetGlyphIndex(char c, TrueTypeFont font)
         {
+            if (font.CmapTable == null)
+            {
+                return 0;
+            }
+
             uint glyphIndex = 0;
 
             // Prefer Windows platform UCS2 glyphs as they are the recommended default on the Windows platform

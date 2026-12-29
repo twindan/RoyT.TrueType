@@ -42,12 +42,11 @@ namespace RoyT.TrueType.Tests
         }
 
         [Fact]
-        public void ShouldReturnEmptyTableForGoogleSans()
+        public void ShouldReturnNullTableForGoogleSans()
         {
             var path = Path.Combine(AppContext.BaseDirectory, "Fonts", "GoogleSans-VariableFont_GRAD,opsz,wght.ttf");
             var table = TrueTypeFont.FromFile(path).SvgTable;
-            Assert.Same(SvgTable.Empty, table);
-            Assert.False(table.TryGetDocument(0, out _));
+            Assert.Null(table);
         }
 
         [Fact]

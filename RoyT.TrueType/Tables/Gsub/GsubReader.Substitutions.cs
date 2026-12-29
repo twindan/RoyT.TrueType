@@ -63,7 +63,7 @@ namespace RoyT.TrueType.Tables.Gsub
             });
         }
 
-        private ClassDefinition ReadClassDef(int origin, int field)
+        private ClassDefinition? ReadClassDef(int origin, int field)
         {
             if (U16(field) == 0)
             {

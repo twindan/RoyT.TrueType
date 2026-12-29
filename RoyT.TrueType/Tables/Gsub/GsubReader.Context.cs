@@ -13,9 +13,9 @@ namespace RoyT.TrueType.Tables.Gsub
             }
 
             int position = start + 4;
-            ClassDefinition backtrack = null;
-            ClassDefinition input = null;
-            ClassDefinition lookahead = null;
+            ClassDefinition? backtrack = null;
+            ClassDefinition? input = null;
+            ClassDefinition? lookahead = null;
             if (format == 2)
             {
                 if (chained)

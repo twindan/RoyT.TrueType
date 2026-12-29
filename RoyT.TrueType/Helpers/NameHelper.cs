@@ -8,6 +8,11 @@ namespace RoyT.TrueType.Helpers
     {
         public static string GetName(NameId nameId, CultureInfo culture, TrueTypeFont font)
         {
+            if (font.NameTable == null)
+            {
+                return string.Empty;
+            }
+
             var candidates = font.NameTable.NameRecords.Where(r => 
                                 r.NameId == nameId && !string.IsNullOrEmpty(r.Text) &&
                                 r.Language.Equals(culture))

@@ -43,7 +43,7 @@ namespace RoyT.TrueType.Tables.Avar
             };
         }
 
-        public IReadOnlyList<AxisValueMap> AxisValueMaps { get; init; }
+        public IReadOnlyList<AxisValueMap> AxisValueMaps { get; init; } = [];
         private bool IsValid { get; init; }
 
         /// <summary>

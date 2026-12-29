@@ -11,7 +11,7 @@ namespace RoyT.TrueType
         /// <summary>
         /// Font Collection ID 
         /// </summary>
-        public string Tag { get; init; }
+        public string Tag { get; init; } = string.Empty;
 
         /// <summary>
         /// Major version of the TTC Header
@@ -31,7 +31,7 @@ namespace RoyT.TrueType
         /// <summary>
         /// Array of offsets to the TableDirectory for each font from the beginning of the file
         /// </summary>
-        public IReadOnlyList<uint> TableDirectoryOffsets { get; init; }
+        public IReadOnlyList<uint> TableDirectoryOffsets { get; init; } = [];
 
         /// <summary>
         /// Tag indicating that a DSIG table exists, 0x44534947 (‘DSIG’) (null if no signature)

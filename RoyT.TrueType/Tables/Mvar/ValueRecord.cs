@@ -11,7 +11,7 @@ namespace RoyT.TrueType.Tables.Mvar
             DeltaSetIndex = new DeltaSetIndex(reader.ReadUInt16BigEndian(), reader.ReadUInt16BigEndian()),
         };
 
-        public string ValueTag { get; init; }
+        public string ValueTag { get; init; } = string.Empty;
         public DeltaSetIndex DeltaSetIndex { get; init; }
     }
 }

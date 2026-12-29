@@ -80,16 +80,12 @@ namespace RoyT.TrueType.Tables.Stat
             };
         }
 
-        public static StatTable Empty { get; } = new()
-        {
-            DesignAxes = Array.Empty<AxisRecord>(),
-            AxisValues = Array.Empty<AxisValueTable>(),
-        };
+        public static StatTable Empty { get; } = new();
 
         public ushort MajorVersion { get; init; }
         public ushort MinorVersion { get; init; }
         public ushort? ElidedFallbackNameId { get; init; }
-        public IReadOnlyList<AxisRecord> DesignAxes { get; init; }
-        public IReadOnlyList<AxisValueTable> AxisValues { get; init; }
+        public IReadOnlyList<AxisRecord> DesignAxes { get; init; } = [];
+        public IReadOnlyList<AxisValueTable> AxisValues { get; init; } = [];
     }
 }

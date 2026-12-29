@@ -48,11 +48,11 @@ namespace RoyT.TrueType.Tables.Hmtx
         /// <summary>
         /// Paired advance width and left side bearing values for each glyph. Records are indexed by glyph ID.
         /// </summary>
-        public IReadOnlyList<LongHorMetric> HMetrics { get; init; }
+        public IReadOnlyList<LongHorMetric> HMetrics { get; init; } = [];
 
         /// <summary>
         /// Left side bearings for remaining glyphs, which share the last advance width.
         /// </summary>
-        public IReadOnlyList<short> LeftSideBearings { get; init; }
+        public IReadOnlyList<short> LeftSideBearings { get; init; } = [];
     }
 }

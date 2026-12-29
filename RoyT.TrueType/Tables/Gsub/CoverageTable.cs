@@ -70,7 +70,7 @@ namespace RoyT.TrueType.Tables.Gsub
         /// </summary>
         public ushort Value { get; init; }
 
-        internal static GlyphRange Find(IReadOnlyList<GlyphRange> ranges, ushort glyphId)
+        internal static GlyphRange? Find(IReadOnlyList<GlyphRange> ranges, ushort glyphId)
         {
             int low = 0;
             int high = ranges.Count - 1;

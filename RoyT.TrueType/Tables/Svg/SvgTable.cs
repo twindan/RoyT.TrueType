@@ -1,6 +1,7 @@
 using RoyT.TrueType.IO;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.IO;
 
 namespace RoyT.TrueType.Tables.Svg
@@ -95,7 +96,7 @@ namespace RoyT.TrueType.Tables.Svg
         /// <summary>
         /// Gets the complete SVG document containing the requested glyph, if present.
         /// </summary>
-        public bool TryGetDocument(ushort glyphId, out string document)
+        public bool TryGetDocument(ushort glyphId, [NotNullWhen(true)] out string? document)
         {
             int low = 0;
             int high = DocumentRecords.Count - 1;

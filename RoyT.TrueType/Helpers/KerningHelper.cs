@@ -10,7 +10,7 @@ namespace RoyT.TrueType.Helpers
         /// </summary>        
         public static float GetHorizontalKerning(char left, char right, TrueTypeFont font)
         {
-            if (font.KernTable.SubtableCount > 0)
+            if (font.KernTable?.SubtableCount > 0)
             {
                 var leftCode = GlyphHelper.GetGlyphIndex(left, font);
                 var rightCode = GlyphHelper.GetGlyphIndex(right, font);

@@ -11,7 +11,7 @@ namespace RoyT.TrueType.Tables.Stat
             AxisOrdering = reader.ReadUInt16BigEndian(),
         };
 
-        public string AxisTag { get; init; }
+        public string AxisTag { get; init; } = string.Empty;
         public ushort AxisNameId { get; init; }
         public ushort AxisOrdering { get; init; }
     }

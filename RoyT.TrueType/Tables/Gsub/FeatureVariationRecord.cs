@@ -4,8 +4,8 @@ namespace RoyT.TrueType.Tables.Gsub
 {
     public sealed class FeatureVariationRecord
     {
-        public IReadOnlyList<Condition> Conditions { get; init; }
-        public IReadOnlyList<FeatureSubstitution> Substitutions { get; init; }
+        public IReadOnlyList<Condition> Conditions { get; init; } = [];
+        public IReadOnlyList<FeatureSubstitution> Substitutions { get; init; } = [];
     }
 
     public sealed class Condition
@@ -19,6 +19,6 @@ namespace RoyT.TrueType.Tables.Gsub
     public sealed class FeatureSubstitution
     {
         public ushort FeatureIndex { get; init; }
-        public FeatureRecord AlternateFeature { get; init; }
+        public required FeatureRecord AlternateFeature { get; init; }
     }
 }

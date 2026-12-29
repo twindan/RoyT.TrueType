@@ -2,6 +2,7 @@ using RoyT.TrueType.IO;
 using RoyT.TrueType.Tables.Cblc;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.IO;
 
 namespace RoyT.TrueType.Tables.Cbdt
@@ -40,12 +41,12 @@ namespace RoyT.TrueType.Tables.Cbdt
         public ushort MajorVersion { get; init; }
         public ushort MinorVersion { get; init; }
         public IReadOnlyList<BitmapSize> Strikes { get; init; } = Array.Empty<BitmapSize>();
-        private byte[] Data { get; init; }
+        private byte[] Data { get; init; } = [];
 
         /// <summary>
         /// Gets the first available bitmap for this glyph in strike order.
         /// </summary>
-        public bool TryGetBitmap(uint glyphId, out GlyphBitmap bitmap)
+        public bool TryGetBitmap(uint glyphId, [NotNullWhen(true)] out GlyphBitmap? bitmap)
         {
             for (int i = 0; i < Strikes.Count; i++)
             {
@@ -62,7 +63,7 @@ namespace RoyT.TrueType.Tables.Cbdt
         /// <summary>
         /// Gets a glyph bitmap from the specified zero-based CBLC strike.
         /// </summary>
-        public bool TryGetBitmap(uint glyphId, int strikeIndex, out GlyphBitmap bitmap)
+        public bool TryGetBitmap(uint glyphId, int strikeIndex, [NotNullWhen(true)] out GlyphBitmap? bitmap)
         {
             bitmap = null;
             if (strikeIndex < 0 || strikeIndex >= Strikes.Count)

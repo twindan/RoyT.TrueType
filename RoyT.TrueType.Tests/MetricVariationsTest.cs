@@ -27,8 +27,7 @@ namespace RoyT.TrueType.Tests
             Assert.Equal(8f, table.GetDelta("xhgt", new[] { -0.5f, 1f, 0f }));
             Assert.Equal(0f, table.GetDelta("xhgt", new float[3]));
             Assert.Equal(0f, table.GetDelta("unds", new float[3]));
-            Assert.Same(VvarTable.Empty, font.VvarTable);
-            Assert.True(font.VvarTable.GetAdvanceHeightIndex(1).IsNone);
+            Assert.Null(font.VvarTable);
         }
 
         [Fact]

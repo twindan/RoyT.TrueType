@@ -87,7 +87,7 @@ namespace RoyT.TrueType.Tables.Gvar
         public ushort Flags { get; init; }
         public IReadOnlyList<IReadOnlyList<float>> SharedTuples { get; init; } = Array.Empty<IReadOnlyList<float>>();
         public IReadOnlyList<int> GlyphVariationDataOffsets { get; init; } = Array.Empty<int>();
-        private byte[] GlyphData { get; init; }
+        private byte[] GlyphData { get; init; } = [];
 
         /// <summary>
         /// Decodes explicit point deltas for one glyph, without inferring omitted outline points.

@@ -49,7 +49,12 @@ To learn more about the TrueType font format and terminology used here see the [
 ## Limitations
 - This library aims to read meta-information from .ttf files, it does not give you enough information to render glyphs yourself. For that you need OpenType and HarfBuzz.
 
+## Missing tables
 
+Each parsed table property on `TrueTypeFont` is nullable. A missing table returns `null`,
+including `cmap`, `name`, `head` and `maxp`. Check `TableRecordEntries` for the raw directory.
+If a companion table is missing, the dependent property also returns `null`. `hmtx` needs
+`hhea` and `maxp`, `vmtx` needs `vhea` and `maxp`, `CBDT` needs `CBLC`, and `cvar` needs `fvar`.
 
 ## Extracting a color emoji
 
@@ -60,7 +65,7 @@ using System.IO;
 
 var font = TrueTypeFont.FromFile("NotoColorEmoji.ttf");
 var glyphId = GlyphHelper.GetGlyphIndex(0x1F600, font);
-if (glyphId != 0 && font.CbdtTable.TryGetBitmap(glyphId, out var bitmap) && bitmap.IsPng)
+if (glyphId != 0 && font.CbdtTable is { } cbdt && cbdt.TryGetBitmap(glyphId, out var bitmap) && bitmap.IsPng)
 {
     File.WriteAllBytes("grinning-face.png", bitmap.ImageData);
 }
@@ -80,7 +85,11 @@ alternate lookups for Hasklig's default script and language.
 
 ```csharp
 var gsub = TrueTypeFont.FromFile("Hasklig-Medium.otf").GsubTable;
-var language = gsub.Scripts.Single(s => s.ScriptTag == "DFLT").DefaultLanguageSystem;
+if (gsub?.Scripts.FirstOrDefault(s => s.ScriptTag == "DFLT")?.DefaultLanguageSystem is not { } language)
+{
+    return;
+}
+
 foreach (var index in language.FeatureIndices)
 {
     var feature = gsub.Features[index];
@@ -103,7 +112,7 @@ sequence of contextual rules to text requires a shaping engine.
 
 ```csharp
 var font = TrueTypeFont.FromFile("Hasklig-Medium.otf");
-if (font.SvgTable.TryGetDocument(1561, out var svg))
+if (font.SvgTable is { } table && table.TryGetDocument(1561, out var svg))
 {
     Console.WriteLine(svg);
 }
@@ -122,11 +131,13 @@ For the Google Sans test font, the axes are optical size, weight and grade.
 
 ```csharp
 var coordinates = font.NormalizeCoordinates(new[] { 17f, 400f, 0f });
-var xHeightDelta = font.MvarTable.GetDelta("xhgt", coordinates);
+var xHeightDelta = font.MvarTable?.GetDelta("xhgt", coordinates) ?? 0f;
 
-var vertical = font.VvarTable;
-var index = vertical.GetAdvanceHeightIndex(glyphId);
-var advanceHeightDelta = vertical.ItemVariationStore.GetDelta(index, coordinates);
+if (font.VvarTable is { } vertical)
+{
+    var index = vertical.GetAdvanceHeightIndex(glyphId);
+    var advanceHeightDelta = vertical.ItemVariationStore.GetDelta(index, coordinates);
+}
 ```
 
 Missing metrics return zero. For top and bottom side bearings or vertical origins, use
@@ -170,7 +181,7 @@ var horizontalKerning = KerningHelper.GetHorizontalKerning('A', 'W', font);   //
 var name = NameHelper.GetName(NameId.FontSubfamilyName, new CultureInfo("nl-NL"), font); // Standaard
 
 // Diving in deep yourself to get some specific information is also possible
-if (font.KernTable.SubtableCount > 0)
+if (font.KernTable?.SubtableCount > 0)
 {
     var leftCode = GlyphHelper.GetGlyphIndex(left, font);
     var rightCode = GlyphHelper.GetGlyphIndex(right, font);

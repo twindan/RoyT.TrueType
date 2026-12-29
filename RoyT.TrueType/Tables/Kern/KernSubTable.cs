@@ -18,7 +18,7 @@ namespace RoyT.TrueType.Tables.Kern
             var isOverride = coverage.Get(3);
 
             // The only format that is properly interpreted by Windows
-            Format0 format0 = null;
+            Format0? format0 = null;
             if (format == 0)
             {
                 format0 = Format0.FromReader(reader);
@@ -27,7 +27,7 @@ namespace RoyT.TrueType.Tables.Kern
             return new KernSubtable(version, length, format, direction, values, isCrossStream, isOverride, format0);
         }
 
-        private KernSubtable(ushort version, ushort length, byte format, Direction direction, Values values, bool isCrossStream, bool isOverride, Format0 format0)
+        private KernSubtable(ushort version, ushort length, byte format, Direction direction, Values values, bool isCrossStream, bool isOverride, Format0? format0)
         {
             this.Version = version;
             this.Length = length;
@@ -46,7 +46,7 @@ namespace RoyT.TrueType.Tables.Kern
         public Values Values { get; }
         public bool IsCrossStream { get; }
         public bool IsOverride { get; }
-        public Format0 Format0 { get; }
+        public Format0? Format0 { get; }
 
         public short GetKerning(KerningPair pair)
         {

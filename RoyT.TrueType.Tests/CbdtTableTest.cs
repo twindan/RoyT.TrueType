@@ -58,12 +58,11 @@ namespace RoyT.TrueType.Tests
         }
 
         [Fact]
-        public void ShouldReturnEmptyTablesForFontsWithoutBitmaps()
+        public void ShouldReturnNullTablesForFontsWithoutBitmaps()
         {
             var font = TrueTypeFont.FromFile(Path.Combine(AppContext.BaseDirectory, "Fonts", "Hasklig-Medium.otf"));
-            Assert.Same(CblcTable.Empty, font.CblcTable);
-            Assert.Same(CbdtTable.Empty, font.CbdtTable);
-            Assert.False(font.CbdtTable.TryGetBitmap(1, out _));
+            Assert.Null(font.CblcTable);
+            Assert.Null(font.CbdtTable);
         }
 
         [Fact]

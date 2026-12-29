@@ -66,19 +66,15 @@ namespace RoyT.TrueType.Tables.Fvar
             };
         }
 
-        public static FvarTable Empty { get; } = new()
-        {
-            Axes = Array.Empty<VariationAxisRecord>(),
-            Instances = Array.Empty<InstanceRecord>(),
-        };
+        public static FvarTable Empty { get; } = new();
 
         public ushort MajorVersion { get; init; }
         public ushort MinorVersion { get; init; }
-        public IReadOnlyList<VariationAxisRecord> Axes { get; init; }
+        public IReadOnlyList<VariationAxisRecord> Axes { get; init; } = [];
 
         /// <summary>
         /// Named instances explicitly recorded in the font, in file order.
         /// </summary>
-        public IReadOnlyList<InstanceRecord> Instances { get; init; }
+        public IReadOnlyList<InstanceRecord> Instances { get; init; } = [];
     }
 }

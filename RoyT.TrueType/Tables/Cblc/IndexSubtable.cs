@@ -15,7 +15,7 @@ namespace RoyT.TrueType.Tables.Cblc
             var dataOffset = reader.ReadUInt32BigEndian();
             int count = last - first + 1;
             uint imageSize = 0;
-            BitmapGlyphMetrics metrics = null;
+            BitmapGlyphMetrics? metrics = null;
             if (format == 2 || format == 5)
             {
                 if (reader.Position + 12 > end)
@@ -107,14 +107,14 @@ namespace RoyT.TrueType.Tables.Cblc
         public ushort ImageFormat { get; init; }
         public uint ImageDataOffset { get; init; }
         public uint ImageSize { get; init; }
-        public BitmapGlyphMetrics BigMetrics { get; init; }
+        public BitmapGlyphMetrics? BigMetrics { get; init; }
         private ushort[] SparseGlyphIds { get; init; } = Array.Empty<ushort>();
 
         /// <summary>
         /// Explicit IDs for sparse index formats 4 and 5. Other formats use the inclusive glyph range.
         /// </summary>
         public IReadOnlyList<ushort> GlyphIds => SparseGlyphIds;
-        public IReadOnlyList<uint> Offsets { get; init; }
+        public IReadOnlyList<uint> Offsets { get; init; } = [];
 
         internal bool TryGetLocation(ushort glyphId, out long offset, out uint length)
         {

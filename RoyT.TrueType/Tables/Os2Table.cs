@@ -124,12 +124,12 @@ namespace RoyT.TrueType.Tables
         public short YStrikeoutSize { get; init; }
         public short YStrikeoutPosition { get; init; }
         public short SFamilyClass { get; init; }
-        public IReadOnlyList<byte> Panose { get; init; }
+        public IReadOnlyList<byte> Panose { get; init; } = [];
         public uint UlUnicodeRange1 { get; init; }
         public uint UlUnicodeRange2 { get; init; }
         public uint UlUnicodeRange3 { get; init; }
         public uint UlUnicodeRange4 { get; init; }
-        public string AchVendID { get; init; }
+        public string AchVendID { get; init; } = string.Empty;
         public ushort FsSelection { get; init; }
         public ushort UsFirstCharIndex { get; init; }
         public ushort UsLastCharIndex { get; init; }
