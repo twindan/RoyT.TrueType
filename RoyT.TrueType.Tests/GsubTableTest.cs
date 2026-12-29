@@ -167,6 +167,28 @@ namespace RoyT.TrueType.Tests
         }
 
         [Fact]
+        public void ShouldAcceptEmptyHeaderButRejectPartiallyMissingLists()
+        {
+            var table = Parse(new ushort[] { 1, 0, 0, 0, 0 });
+            Assert.Empty(table.Scripts);
+            Assert.Empty(table.Features);
+            Assert.Empty(table.Lookups);
+            Assert.Throws<InvalidDataException>(() => Parse(new ushort[] { 1, 0, 10, 0, 0, 0 }));
+        }
+
+        [Fact]
+        public void ShouldPreserveIndicesAfterRepeatedCoverageBoundary()
+        {
+            var single = Assert.IsType<SingleSubstitution>(ParseLookup(1, 1, 6, 1,
+                2, 3, 4, 5, 0, 5, 7, 2, 9, 9, 5));
+            Assert.Equal(1, single.Coverage.GetIndex(5));
+            Assert.Equal(3, single.Coverage.GetIndex(6));
+            Assert.Equal(5, single.Coverage.GetIndex(9));
+            Assert.Throws<InvalidDataException>(() => ParseLookup(1, 1, 6, 1,
+                2, 2, 4, 6, 0, 5, 7, 3));
+        }
+
+        [Fact]
         public void ShouldRejectInvalidOffsetsAndRecursiveExtensions()
         {
             Assert.Throws<InvalidDataException>(() => ParseLookup(1, 1, 0xffff, 2));

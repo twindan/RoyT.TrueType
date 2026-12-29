@@ -83,7 +83,12 @@ namespace RoyT.TrueType.Tables.Gsub
                 else if (glyphId > range.EndGlyphId)
                     low = i + 1;
                 else
-                    return range;
+                {
+                    // Use the first coverage slot for a repeated boundary glyph.
+                    while (i > 0 && ranges[i - 1].EndGlyphId == glyphId)
+                        i--;
+                    return ranges[i];
+                }
             }
 
             return null;

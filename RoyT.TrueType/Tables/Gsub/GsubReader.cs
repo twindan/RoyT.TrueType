@@ -90,6 +90,12 @@ namespace RoyT.TrueType.Tables.Gsub
             }
 
             var minor = U16(2);
+            // Some fonts emit just a version 1.0 header with three null lists.
+            if (minor == 0 && data.Length == 10 && U16(4) == 0 && U16(6) == 0 && U16(8) == 0)
+            {
+                return new GsubTable { MajorVersion = 1 };
+            }
+
             int scripts = Offset(0, 4);
             int features = Offset(0, 6);
             int lookups = Offset(0, 8);

@@ -11,47 +11,30 @@ namespace RoyT.TrueType.Tests
 {    
     public class WindowsFontsTest
     {
-        /// <summary>
-        /// Integration tests that parses all fonts installed with Windows        
-        /// </summary>
         [Fact]
         public void ShouldParseTrueTypeFonts()
         {
-            List<TrueTypeFont> systemFonts = new();
-            DirectoryInfo fontdir = new(Environment.GetFolderPath(Environment.SpecialFolder.Fonts));
+            var files = InstalledFonts(".ttf")
+                .Where(file => !file.Name.Equals("mstmc.ttf", StringComparison.OrdinalIgnoreCase))
+                .ToArray();
 
-            var fontFiles = fontdir.EnumerateFiles().
-                Where(f => f.Extension.ToLowerInvariant() is ".ttf");
-            foreach (var file in fontFiles)
-            {
-                if (!file.Name.Equals("mstmc.ttf", StringComparison.InvariantCultureIgnoreCase))
-                {
-                    var font = TrueTypeFont.FromFile(file.FullName);
-                    systemFonts.Add(font);
-                }
-            }
-
-            Assert.NotEmpty(systemFonts);
+            Assert.NotEmpty(files);
+            Assert.All(files, file => Assert.NotNull(TrueTypeFont.FromFile(file.FullName)));
         }
 
-        /// <summary>
-        /// Integration tests that parses all fonts installed with Windows        
-        /// </summary>
         [Fact]
         public void ShouldParseTrueTypeCollections()
         {
-            List<TrueTypeFont> systemFonts = new();
-            DirectoryInfo fontdir = new(Environment.GetFolderPath(Environment.SpecialFolder.Fonts));
+            var files = InstalledFonts(".ttc").ToArray();
+            Assert.NotEmpty(files);
+            Assert.All(files, file => Assert.NotEmpty(TrueTypeFont.FromCollectionFile(file.FullName)));
+        }
 
-            var fontCollectionFiles = fontdir.EnumerateFiles().
-                Where(f => f.Extension.ToLowerInvariant() is ".ttc");
-            foreach (var file in fontCollectionFiles)
-            {
-                var fonts = TrueTypeFont.FromCollectionFile(file.FullName);
-                systemFonts.AddRange(fonts);
-            }
-
-            Assert.NotEmpty(systemFonts);
+        private static IEnumerable<FileInfo> InstalledFonts(string extension)
+        {
+            var directory = new DirectoryInfo(Environment.GetFolderPath(Environment.SpecialFolder.Fonts));
+            return directory.EnumerateFiles()
+                .Where(file => file.Extension.Equals(extension, StringComparison.OrdinalIgnoreCase));
         }
 
         /// <summary>

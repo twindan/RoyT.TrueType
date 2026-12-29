@@ -21,7 +21,7 @@ namespace RoyT.TrueType.Tables.Gsub
             }
             else if (format == 2)
             {
-                var ranges = ReadRanges(start);
+                var ranges = ReadRanges(start, coverage: true);
                 int count = 0;
                 foreach (var range in ranges)
                 {
@@ -44,14 +44,16 @@ namespace RoyT.TrueType.Tables.Gsub
             return coverage;
         }
 
-        private GlyphRange[] ReadRanges(int start)
+        private GlyphRange[] ReadRanges(int start, bool coverage = false)
         {
             int previous = -1;
             return ReadArray(start + 4, U16(start + 2), 6, p =>
             {
                 var first = U16(p);
                 var last = U16(p + 2);
-                if (first <= previous || first > last)
+                // Inter repeats a boundary glyph in two coverage slots. Keep both
+                // slots so subsequent substitution indices stay aligned.
+                if (first < previous || (first == previous && !coverage) || first > last)
                 {
                     throw new InvalidDataException("Invalid GSUB glyph range");
                 }

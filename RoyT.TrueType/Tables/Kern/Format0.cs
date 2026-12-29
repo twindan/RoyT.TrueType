@@ -19,7 +19,10 @@ namespace RoyT.TrueType.Tables.Kern
                 var right = reader.ReadUInt16BigEndian();
                 var value = reader.ReadInt16BigEndian();
 
-                map.Add(new KerningPair(left, right), value);
+                // Keep the first adjustment if a font repeats a pair.
+                var pair = new KerningPair(left, right);
+                if (!map.ContainsKey(pair))
+                    map.Add(pair, value);
             }
 
             return new Format0(pairs, searchRange, entrySelector, rangeShift, map);

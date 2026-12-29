@@ -1,5 +1,5 @@
 ﻿using RoyT.TrueType.IO;
-using System;
+using System.IO;
 using System.Collections.Generic;
 
 namespace RoyT.TrueType.Tables.Hmtx
@@ -14,10 +14,12 @@ namespace RoyT.TrueType.Tables.Hmtx
             reader.Seek(entry.Offset);
 
             int leftSideBearingCount = glyphCount - metricsCount;
-            var expected = 4 * metricsCount + 2 * leftSideBearingCount;
-            if (entry.Length != expected)
+            // Some fonts include surplus records. Only read the counts from hhea and maxp.
+            var expected = 4L * metricsCount + 2L * leftSideBearingCount;
+            if (metricsCount < 0 || leftSideBearingCount < 0 || entry.Length < expected ||
+                reader.BaseStream.Length - entry.Offset < expected)
             {
-                throw new Exception("unexpected hmtx table length");
+                throw new InvalidDataException("Invalid hmtx counts or truncated metrics");
             }
 
             List<LongHorMetric> hmetrics = new(metricsCount);
@@ -50,8 +52,7 @@ namespace RoyT.TrueType.Tables.Hmtx
         public IReadOnlyList<LongHorMetric> HMetrics { get; init; }
 
         /// <summary>
-        /// Optional array for glyphs not in HMetrics. Their Lsb is equal to the Lsb
-        /// of the last entry in HMetrics
+        /// Left side bearings for remaining glyphs, which share the last advance width.
         /// </summary>
         public IReadOnlyList<short> LeftSideBearings { get; init; }
     }
