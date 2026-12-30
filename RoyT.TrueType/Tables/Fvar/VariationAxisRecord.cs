@@ -22,4 +22,5 @@ namespace RoyT.TrueType.Tables.Fvar
         public ushort AxisNameId { get; init; }
         public bool IsHidden => (Flags & 1) != 0;
     }
+
 }
