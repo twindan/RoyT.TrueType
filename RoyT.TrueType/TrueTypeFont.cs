@@ -127,7 +127,9 @@ namespace RoyT.TrueType
             {
                 var entry = TableRecordEntry.FromReader(reader);
                 entry.ValidateRange(reader.BaseStream.Length);
-                entries.Add(entry.Tag, entry);
+                // ignore duplicate tables
+                if ( !entries.ContainsKey(entry.Tag) )
+                    entries.Add(entry.Tag, entry);
             }
 
             return entries;
