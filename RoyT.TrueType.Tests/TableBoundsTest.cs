@@ -77,6 +77,24 @@ namespace RoyT.TrueType.Tests
             Assert.Equal(MacStyleFlags.Bold | MacStyleFlags.Italic, head.MacStyle);
         }
 
+        [Theory]
+        [InlineData(0, 0, FamilyClass.None)]
+        [InlineData(8, 0, FamilyClass.SansSerif)]
+        [InlineData(8, 2, FamilyClass.SansSerifHumanist)]
+        [InlineData(5, 2, FamilyClass.SlabSerifHumanist)]
+        [InlineData(255, 255, (FamilyClass)(-1))]
+        public void ShouldReadFamilyClassAndSubclass(byte family, byte subclass, FamilyClass expected)
+        {
+            var bytes = new byte[78];
+            bytes[30] = family;
+            bytes[31] = subclass;
+            using var reader = CreateFont("OS/2", 28, 78, bytes);
+            reader.Seek(12);
+            var os2 = Os2Table.FromReader(reader, TableRecordEntry.FromReader(reader));
+
+            Assert.Equal(expected, os2.SFamilyClass);
+        }
+
         [Fact]
         public void ShouldReadUnicodeRangeWordsAndPreserveReservedBits()
         {

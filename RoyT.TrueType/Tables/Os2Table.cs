@@ -43,7 +43,7 @@ namespace RoyT.TrueType.Tables
                 YSuperscriptYOffset = reader.ReadInt16BigEndian(),
                 YStrikeoutSize = reader.ReadInt16BigEndian(),
                 YStrikeoutPosition = reader.ReadInt16BigEndian(),
-                SFamilyClass = reader.ReadInt16BigEndian(),
+                SFamilyClass = (FamilyClass)reader.ReadInt16BigEndian(),
                 Panose = reader.ReadBytes(10),
                 UlUnicodeRange1 = (UnicodeRange1Flags)reader.ReadUInt32BigEndian(),
                 UlUnicodeRange2 = (UnicodeRange2Flags)reader.ReadUInt32BigEndian(),
@@ -123,7 +123,7 @@ namespace RoyT.TrueType.Tables
         public short YSuperscriptYOffset { get; init; }
         public short YStrikeoutSize { get; init; }
         public short YStrikeoutPosition { get; init; }
-        public short SFamilyClass { get; init; }
+        public FamilyClass SFamilyClass { get; init; }
         public IReadOnlyList<byte> Panose { get; init; } = [];
         public UnicodeRange1Flags UlUnicodeRange1 { get; init; }
         public UnicodeRange2Flags UlUnicodeRange2 { get; init; }
