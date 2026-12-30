@@ -32,9 +32,9 @@ namespace RoyT.TrueType.Tables.Gvar
             var sharedCount = reader.ReadUInt16BigEndian();
             var sharedOffset = reader.ReadUInt32BigEndian();
             var glyphCount = reader.ReadUInt16BigEndian();
-            var flags = reader.ReadUInt16BigEndian();
+            var flags = (GvarFlags)reader.ReadUInt16BigEndian();
             var dataOffset = reader.ReadUInt32BigEndian();
-            bool longOffsets = (flags & 1) != 0;
+            bool longOffsets = (flags & GvarFlags.LongOffsets) != 0;
             int headerSize = 20 + (glyphCount + 1) * (longOffsets ? 4 : 2);
             if (dataOffset < headerSize || dataOffset > entry.Length ||
                 (sharedCount > 0 && (sharedOffset < headerSize || sharedOffset + 2L * axisCount * sharedCount > entry.Length)))
@@ -84,7 +84,7 @@ namespace RoyT.TrueType.Tables.Gvar
         public ushort MinorVersion { get; init; }
         public ushort AxisCount { get; init; }
         public ushort GlyphCount { get; init; }
-        public ushort Flags { get; init; }
+        public GvarFlags Flags { get; init; }
         public IReadOnlyList<IReadOnlyList<float>> SharedTuples { get; init; } = Array.Empty<IReadOnlyList<float>>();
         public IReadOnlyList<int> GlyphVariationDataOffsets { get; init; } = Array.Empty<int>();
         private byte[] GlyphData { get; init; } = [];

@@ -21,7 +21,7 @@ namespace RoyT.TrueType.Tables
                 FontRevision = reader.ReadFixedBigEndian(),
                 ChecksumAdjustment = reader.ReadUInt32BigEndian(),
                 MagicNumber = reader.ReadUInt32BigEndian(),
-                Flags = reader.ReadUInt16BigEndian(),
+                Flags = (HeadFlags)reader.ReadUInt16BigEndian(),
                 UnitsPerEm = reader.ReadUInt16BigEndian(),
                 Created = reader.ReadInt64BigEndian(),
                 Modified = reader.ReadInt64BigEndian(),
@@ -29,7 +29,7 @@ namespace RoyT.TrueType.Tables
                 XMax = reader.ReadInt16BigEndian(),
                 YMin = reader.ReadInt16BigEndian(),
                 YMax = reader.ReadInt16BigEndian(),
-                MacStyle = reader.ReadUInt16BigEndian(),
+                MacStyle = (MacStyleFlags)reader.ReadUInt16BigEndian(),
                 LowestRecPPEM = reader.ReadUInt16BigEndian(),
                 FontDirectionHint = reader.ReadInt16BigEndian(),
                 IndexToLocFormat = reader.ReadInt16BigEndian(),
@@ -53,7 +53,7 @@ namespace RoyT.TrueType.Tables
         /// </summary>
         public uint MagicNumber { get; init; }
 
-        public ushort Flags { get; init; }
+        public HeadFlags Flags { get; init; }
 
         /// <summary>
         /// Set to a value from 16 to 16384.Any value in this range is valid. In fonts that have TrueType outlines, a power of 2 is recommended as this allows performance optimizations in some rasterizers.
@@ -90,7 +90,7 @@ namespace RoyT.TrueType.Tables
         /// </summary>
         public short YMax { get; init; }
 
-        public ushort MacStyle { get; init; }
+        public MacStyleFlags MacStyle { get; init; }
 
         /// <summary>
         /// Smallest readable size in pixels.

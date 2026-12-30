@@ -45,12 +45,12 @@ namespace RoyT.TrueType.Tables
                 YStrikeoutPosition = reader.ReadInt16BigEndian(),
                 SFamilyClass = reader.ReadInt16BigEndian(),
                 Panose = reader.ReadBytes(10),
-                UlUnicodeRange1 = reader.ReadUInt32BigEndian(),
-                UlUnicodeRange2 = reader.ReadUInt32BigEndian(),
-                UlUnicodeRange3 = reader.ReadUInt32BigEndian(),
-                UlUnicodeRange4 = reader.ReadUInt32BigEndian(),
+                UlUnicodeRange1 = (UnicodeRange1Flags)reader.ReadUInt32BigEndian(),
+                UlUnicodeRange2 = (UnicodeRange2Flags)reader.ReadUInt32BigEndian(),
+                UlUnicodeRange3 = (UnicodeRange3Flags)reader.ReadUInt32BigEndian(),
+                UlUnicodeRange4 = (UnicodeRange4Flags)reader.ReadUInt32BigEndian(),
                 AchVendID = reader.ReadAscii(4),
-                FsSelection = reader.ReadUInt16BigEndian(),
+                FsSelection = (FontSelectionFlags)reader.ReadUInt16BigEndian(),
                 UsFirstCharIndex = reader.ReadUInt16BigEndian(),
                 UsLastCharIndex = reader.ReadUInt16BigEndian(),
             };
@@ -125,12 +125,12 @@ namespace RoyT.TrueType.Tables
         public short YStrikeoutPosition { get; init; }
         public short SFamilyClass { get; init; }
         public IReadOnlyList<byte> Panose { get; init; } = [];
-        public uint UlUnicodeRange1 { get; init; }
-        public uint UlUnicodeRange2 { get; init; }
-        public uint UlUnicodeRange3 { get; init; }
-        public uint UlUnicodeRange4 { get; init; }
+        public UnicodeRange1Flags UlUnicodeRange1 { get; init; }
+        public UnicodeRange2Flags UlUnicodeRange2 { get; init; }
+        public UnicodeRange3Flags UlUnicodeRange3 { get; init; }
+        public UnicodeRange4Flags UlUnicodeRange4 { get; init; }
         public string AchVendID { get; init; } = string.Empty;
-        public ushort FsSelection { get; init; }
+        public FontSelectionFlags FsSelection { get; init; }
         public ushort UsFirstCharIndex { get; init; }
         public ushort UsLastCharIndex { get; init; }
         public short STypoAscender { get; init; }

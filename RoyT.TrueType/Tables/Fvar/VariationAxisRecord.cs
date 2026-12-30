@@ -10,7 +10,7 @@ namespace RoyT.TrueType.Tables.Fvar
             MinValue = reader.ReadFixedBigEndian(),
             DefaultValue = reader.ReadFixedBigEndian(),
             MaxValue = reader.ReadFixedBigEndian(),
-            Flags = reader.ReadUInt16BigEndian(),
+            Flags = (VariationAxisFlags)reader.ReadUInt16BigEndian(),
             AxisNameId = reader.ReadUInt16BigEndian(),
         };
 
@@ -18,9 +18,9 @@ namespace RoyT.TrueType.Tables.Fvar
         public float MinValue { get; init; }
         public float DefaultValue { get; init; }
         public float MaxValue { get; init; }
-        public ushort Flags { get; init; }
+        public VariationAxisFlags Flags { get; init; }
         public ushort AxisNameId { get; init; }
-        public bool IsHidden => (Flags & 1) != 0;
+        public bool IsHidden => (Flags & VariationAxisFlags.Hidden) != 0;
     }
 
 }

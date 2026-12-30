@@ -8,7 +8,7 @@ namespace RoyT.TrueType.Tables.Fvar
         public static InstanceRecord FromReader(FontReader reader, int axisCount, bool hasPostScriptName)
         {
             var subfamilyNameId = reader.ReadUInt16BigEndian();
-            var flags = reader.ReadUInt16BigEndian();
+            var flags = (InstanceFlags)reader.ReadUInt16BigEndian();
             var coordinates = new float[axisCount];
             for (int i = 0; i < axisCount; i++)
             {
@@ -26,7 +26,7 @@ namespace RoyT.TrueType.Tables.Fvar
         }
 
         public ushort SubfamilyNameId { get; init; }
-        public ushort Flags { get; init; }
+        public InstanceFlags Flags { get; init; }
 
         /// <summary>
         /// User coordinates in the same order as FvarTable.Axes.

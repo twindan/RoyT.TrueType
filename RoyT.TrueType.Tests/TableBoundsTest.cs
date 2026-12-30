@@ -63,6 +63,40 @@ namespace RoyT.TrueType.Tests
             Assert.Contains("cmap", error.Message);
         }
 
+        [Fact]
+        public void ShouldReadCombinedHeadFlagsAndStyles()
+        {
+            var bytes = new byte[54];
+            BinaryPrimitives.WriteUInt16BigEndian(bytes.AsSpan(16), (1 << 14) | (1 << 4));
+            BinaryPrimitives.WriteUInt16BigEndian(bytes.AsSpan(44), (1 << 0) | (1 << 1));
+            using var reader = CreateFont("head", 28, 54, bytes);
+            reader.Seek(12);
+            var head = HeadTable.FromReader(reader, TableRecordEntry.FromReader(reader));
+
+            Assert.Equal(HeadFlags.LastResort | HeadFlags.InstructionsAlterAdvanceWidth, head.Flags);
+            Assert.Equal(MacStyleFlags.Bold | MacStyleFlags.Italic, head.MacStyle);
+        }
+
+        [Fact]
+        public void ShouldReadUnicodeRangeWordsAndPreserveReservedBits()
+        {
+            var bytes = new byte[78];
+            BinaryPrimitives.WriteUInt32BigEndian(bytes.AsSpan(42), (1u << 31) | (1 << 0));
+            BinaryPrimitives.WriteUInt32BigEndian(bytes.AsSpan(46), 1u << 31);
+            BinaryPrimitives.WriteUInt32BigEndian(bytes.AsSpan(50), 1u << 31);
+            BinaryPrimitives.WriteUInt32BigEndian(bytes.AsSpan(54), (1u << 31) | (1 << 26));
+            BinaryPrimitives.WriteUInt16BigEndian(bytes.AsSpan(62), (1 << 5) | (1 << 7));
+            using var reader = CreateFont("OS/2", 28, 78, bytes);
+            reader.Seek(12);
+            var os2 = Os2Table.FromReader(reader, TableRecordEntry.FromReader(reader));
+
+            Assert.Equal(UnicodeRange1Flags.BasicLatin | UnicodeRange1Flags.GeneralPunctuation, os2.UlUnicodeRange1);
+            Assert.Equal(UnicodeRange2Flags.ArabicPresentationFormsA, os2.UlUnicodeRange2);
+            Assert.Equal(UnicodeRange3Flags.NewTaiLue, os2.UlUnicodeRange3);
+            Assert.Equal(UnicodeRange4Flags.DominoAndMahjongTiles | (UnicodeRange4Flags)(1u << 31), os2.UlUnicodeRange4);
+            Assert.Equal(FontSelectionFlags.Bold | FontSelectionFlags.UseTypoMetrics, os2.FsSelection);
+        }
+
         private static FontReader CreateFont(string tag, uint offset, uint length, byte[] payload)
         {
             var bytes = new byte[28 + payload.Length];

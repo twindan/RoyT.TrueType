@@ -24,7 +24,7 @@ namespace RoyT.TrueType.Tables.Stat
             var table = new AxisValueTable
             {
                 Format = format,
-                Flags = reader.ReadUInt16BigEndian(),
+                Flags = (AxisValueFlags)reader.ReadUInt16BigEndian(),
                 ValueNameId = reader.ReadUInt16BigEndian(),
             };
 
@@ -79,10 +79,10 @@ namespace RoyT.TrueType.Tables.Stat
         }
 
         public ushort Format { get; init; }
-        public ushort Flags { get; init; }
+        public AxisValueFlags Flags { get; init; }
         public ushort ValueNameId { get; init; }
-        public bool IsOlderSiblingFontAttribute => (Flags & 1) != 0;
-        public bool IsElidableAxisValueName => (Flags & 2) != 0;
+        public bool IsOlderSiblingFontAttribute => (Flags & AxisValueFlags.OlderSiblingFontAttribute) != 0;
+        public bool IsElidableAxisValueName => (Flags & AxisValueFlags.ElidableAxisValueName) != 0;
 
         /// <summary>
         /// Index into StatTable.DesignAxes for formats 1 through 3.

@@ -31,7 +31,7 @@ namespace RoyT.TrueType.Tables.Cblc
                 PpemX = reader.ReadByte(),
                 PpemY = reader.ReadByte(),
                 BitDepth = reader.ReadByte(),
-                Flags = reader.ReadSByte(),
+                Flags = (BitmapSizeFlags)reader.ReadSByte(),
                 IndexSubtables = subtables,
             };
 
@@ -63,7 +63,7 @@ namespace RoyT.TrueType.Tables.Cblc
         public byte PpemX { get; init; }
         public byte PpemY { get; init; }
         public byte BitDepth { get; init; }
-        public sbyte Flags { get; init; }
+        public BitmapSizeFlags Flags { get; init; }
         public IReadOnlyList<IndexSubtable> IndexSubtables { get; init; } = [];
     }
 }
