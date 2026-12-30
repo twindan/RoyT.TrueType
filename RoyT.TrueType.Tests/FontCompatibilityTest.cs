@@ -110,20 +110,46 @@ namespace RoyT.TrueType.Tests
         }
 
         [Theory]
-        [InlineData(0, 0x80, 0x41, "\u00c4A")]
-        [InlineData(1, 0x93, 0xfa, "\u65e5")]
-        [InlineData(25, 0xd6, 0xd0, "\u4e2d")]
-        [InlineData(32, 0xff, 0xff, "")]
-        public void ShouldReadMacintoshNameAndRestorePosition(byte script, byte first, byte second, string expected)
+        [InlineData(0, 4, 0x4e, 0x2d, "\u4e2d")]
+        [InlineData(1, 0, 0x80, 0x41, "\u00c4A")]
+        [InlineData(1, 1, 0x93, 0xfa, "\u65e5")]
+        [InlineData(1, 25, 0xd6, 0xd0, "\u4e2d")]
+        [InlineData(3, 0, 0x4e, 0x2d, "\u4e2d")]
+        [InlineData(3, 1, 0x4e, 0x2d, "\u4e2d")]
+        [InlineData(3, 2, 0x65, 0xe5, "\u65e5")]
+        [InlineData(3, 3, 0xd6, 0xd0, "\u4e2d")]
+        [InlineData(3, 4, 0xa4, 0xa4, "\u4e2d")]
+        [InlineData(3, 5, 0xc7, 0xd1, "\ud55c")]
+        [InlineData(3, 6, 0xd5, 0x5c, "\ud55c")]
+        [InlineData(3, 10, 0x4e, 0x2d, "\u4e2d")]
+        public void ShouldReadNameAndRestorePosition(byte platform, byte encoding, byte first, byte second, string expected)
         {
             using var reader = new FontReader(new MemoryStream(new byte[]
             {
-                0, 1, 0, script, 0, 0, 0, 1, 0, 2, 0, 0, first, second
+                0, platform, 0, encoding, 0, 0, 0, 1, 0, 2, 0, 0, first, second
             }));
 
             var record = NameRecord.FromReader(reader, 12);
             Assert.Equal(expected, record.Text);
             Assert.Equal(12, reader.Position);
+        }
+
+        [Theory]
+        [InlineData(0, 5)]
+        [InlineData(1, 32)]
+        [InlineData(3, 7)]
+        [InlineData(3, 8)]
+        [InlineData(3, 9)]
+        [InlineData(3, 11)]
+        [InlineData(99, 0)]
+        public void ShouldRejectUnsupportedNameEncoding(byte platform, byte encoding)
+        {
+            using var reader = new FontReader(new MemoryStream(new byte[]
+            {
+                0, platform, 0, encoding, 0, 0, 0, 1, 0, 2, 0, 0, 0, 65
+            }));
+
+            Assert.Throws<NotSupportedException>(() => NameRecord.FromReader(reader, 12));
         }
 
         [Fact]

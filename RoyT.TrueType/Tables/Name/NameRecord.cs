@@ -1,4 +1,5 @@
-﻿using System.Text;
+﻿using System;
+using System.Text;
 using System.Globalization;
 using RoyT.TrueType.IO;
 
@@ -26,25 +27,30 @@ namespace RoyT.TrueType.Tables.Name
 
         private static string ReadString(FontReader reader, Platform platform, ushort encodingId, ushort length)
         {
-            if (platform == Platform.Unicode || platform == Platform.Windows && encodingId is 0 or 1 or 10)
+            // Windows name strings use UTF-16BE even for ShiftJIS and Johab IDs.
+            if (platform == Platform.Unicode && encodingId <= 4 ||
+                platform == Platform.Windows && encodingId is 0 or 1 or 2 or 6 or 10)
             {
                 return reader.ReadBigEndianUnicode(length);
             }
 
-            // Macintosh script IDs are not code page numbers. Keep unsupported records
-            // available for metadata inspection without guessing their text encoding.
-            var codePage = platform == Platform.Macintosh ? encodingId switch
+            var codePage = (platform, encodingId) switch
             {
-                0 => 10000,  // Roman
-                1 => 10001,  // Japanese
-                2 => 10002,  // Traditional Chinese
-                3 => 10003,  // Korean
-                25 => 10008, // Simplified Chinese
-                _ => 0
-            } : 0;
+                (Platform.Windows, 3) => 936,  // PRC
+                (Platform.Windows, 4) => 950,  // Big5
+                (Platform.Windows, 5) => 949,  // Wansung
+                (Platform.Macintosh, 0) => 10000,  // Roman
+                (Platform.Macintosh, 1) => 10001,  // Japanese
+                (Platform.Macintosh, 2) => 10002,  // Traditional Chinese
+                (Platform.Macintosh, 3) => 10003,  // Korean
+                (Platform.Macintosh, 25) => 10008, // Simplified Chinese
+                _ => throw new NotSupportedException(
+                    $"Unsupported name record platform ID {(ushort)platform}, encoding ID {encodingId}.")
+            };
 
-            return codePage == 0 ? string.Empty
-                : CodePagesEncodingProvider.Instance.GetEncoding(codePage)?.GetString(reader.ReadBytes(length)) ?? string.Empty;
+            var encoding = CodePagesEncodingProvider.Instance.GetEncoding(codePage)
+                ?? throw new NotSupportedException($"Name record code page {codePage} is unavailable.");
+            return encoding.GetString(reader.ReadBytes(length));
         }
 
         public NameRecord(
