@@ -15,7 +15,7 @@ namespace RoyT.TrueType.Tables.Cmap
             var version = reader.ReadUInt16BigEndian();
             if (version != 0)
             {
-                throw new Exception($"Unexpected Cmap tab;e version. Expected: 0, actual: {version}");
+                throw new Exception($"Unexpected Cmap table version. Expected: 0, actual: {version}");
             }
 
             var tables = reader.ReadUInt16BigEndian();
