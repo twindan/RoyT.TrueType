@@ -34,6 +34,11 @@ namespace RoyT.TrueType.Tables.Name
                 return reader.ReadBigEndianUnicode(length);
             }
 
+            if (platform == Platform.Macintosh && encodingId is 9 or 10 or 11)
+            {
+                return MacIndicEncoding.Decode(encodingId, reader.ReadBytes(length));
+            }
+
             var codePage = (platform, encodingId) switch
             {
                 (Platform.Windows, 3) => 936,  // PRC
@@ -43,7 +48,13 @@ namespace RoyT.TrueType.Tables.Name
                 (Platform.Macintosh, 1) => 10001,  // Japanese
                 (Platform.Macintosh, 2) => 10002,  // Traditional Chinese
                 (Platform.Macintosh, 3) => 10003,  // Korean
+                (Platform.Macintosh, 4) => 10004,  // Arabic
+                (Platform.Macintosh, 5) => 10005,  // Hebrew
+                (Platform.Macintosh, 6) => 10006,  // Greek
+                (Platform.Macintosh, 7) => 10007,  // Cyrillic
+                (Platform.Macintosh, 21) => 10021, // Thai
                 (Platform.Macintosh, 25) => 10008, // Simplified Chinese
+                (Platform.Macintosh, 29) => 10029, // Slavic (Central European)
                 _ => throw new NotSupportedException(
                     $"Unsupported name record platform ID {(ushort)platform}, encoding ID {encodingId}.")
             };
