@@ -7,7 +7,6 @@ namespace RoyT.TrueType
         Unicode = 0,
         Macintosh = 1,
 
-        [Obsolete]
         ISO = 2,
 
         Windows = 3,

@@ -27,6 +27,17 @@ namespace RoyT.TrueType.Tables.Name
 
         private static string ReadString(FontReader reader, Platform platform, ushort encodingId, ushort length)
         {
+            // OpenType lists the deprecated ISO encoding IDs in the cmap specification.
+            if (platform == Platform.ISO)
+            {
+                switch (encodingId)
+                {
+                    case 0: return reader.ReadAscii(length);
+                    case 1: return reader.ReadBigEndianUnicode(length); // ISO 10646
+                    case 2: return Encoding.GetEncoding("iso-8859-1").GetString(reader.ReadBytes(length));
+                }
+            }
+
             // Windows name strings use UTF-16BE even for ShiftJIS and Johab IDs.
             if (platform == Platform.Unicode && encodingId <= 4 ||
                 platform == Platform.Windows && encodingId is 0 or 1 or 2 or 6 or 10)
@@ -38,7 +49,11 @@ namespace RoyT.TrueType.Tables.Name
             {
                 return MacIndicEncoding.Decode(encodingId, reader.ReadBytes(length));
             }
-
+            
+            // custom platforms are not supported, but processed
+            if (platform == Platform.Custom)
+                return "";
+            
             var codePage = (platform, encodingId) switch
             {
                 (Platform.Windows, 3) => 936,  // PRC
