@@ -4,6 +4,8 @@ using RoyT.TrueType.Tables.Avar;
 using RoyT.TrueType.Tables.Cbdt;
 using RoyT.TrueType.Tables.Cblc;
 using RoyT.TrueType.Tables.Cmap;
+using RoyT.TrueType.Tables.Colr;
+using RoyT.TrueType.Tables.Cpal;
 using RoyT.TrueType.Tables.Cvar;
 using RoyT.TrueType.Tables.Fvar;
 using RoyT.TrueType.Tables.Gsub;
@@ -75,6 +77,8 @@ namespace RoyT.TrueType
             return new TrueTypeFont(source, offsetTable, entries)
             {
                 CmapTable = ReadBounded(TrueTypeTableNames.cmap, CmapTable.FromReader),
+                ColrTable = Read(TrueTypeTableNames.colr, ColrTable.FromReader),
+                CpalTable = Read(TrueTypeTableNames.cpal, CpalTable.FromReader),
                 NameTable = ReadBounded(TrueTypeTableNames.name, NameTable.FromReader),
                 KernTable = ReadBounded(TrueTypeTableNames.kern, KernTable.FromReader),
                 HeadTable = Read(TrueTypeTableNames.head, HeadTable.FromReader),
@@ -150,6 +154,16 @@ namespace RoyT.TrueType
         /// Contains information to get the glyph that corresponds to each supported character
         /// </summary>
         public CmapTable? CmapTable { get; init; }
+
+        /// <summary>
+        /// Color glyph layers and paint graphs.
+        /// </summary>
+        public ColrTable? ColrTable { get; init; }
+
+        /// <summary>
+        /// Color palettes for COLR and SVG glyphs.
+        /// </summary>
+        public CpalTable? CpalTable { get; init; }
 
         /// <summary>
         /// Color bitmap sizes and glyph locations.

@@ -23,6 +23,8 @@ namespace RoyT.TrueType.Tests
 
             Assert.Empty(font.TableRecordEntries);
             Assert.Null(font.CmapTable);
+            Assert.Null(font.ColrTable);
+            Assert.Null(font.CpalTable);
             Assert.Null(font.NameTable);
             Assert.Null(font.HeadTable);
             Assert.Null(font.MaxpTable);

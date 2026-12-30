@@ -7,20 +7,21 @@ namespace RoyT.TrueType.Tables.Variations
 {
     public sealed class DeltaSetIndexMap
     {
-        internal static DeltaSetIndexMap FromReader(FontReader reader, long end)
+        internal static DeltaSetIndexMap FromReader(FontReader reader, long end, bool allowLongCount = false)
         {
-            // Vertical metrics use map format 0 with a 16-bit entry count.
-            if (reader.Position + 4 > end || reader.ReadByte() != 0)
+            // COLR also permits map format 1 with a 32-bit entry count.
+            var format = reader.ReadByte();
+            if (format > (allowLongCount ? 1 : 0) || reader.Position + (format == 0 ? 3 : 5) > end)
             {
                 throw new InvalidDataException("Invalid delta-set index map header");
             }
 
             var entryFormat = reader.ReadByte();
-            var count = reader.ReadUInt16BigEndian();
+            var count = format == 0 ? reader.ReadUInt16BigEndian() : reader.ReadUInt32BigEndian();
             int size = ((entryFormat >> 4) & 3) + 1;
             int innerBits = (entryFormat & 15) + 1;
             uint mask = (1u << innerBits) - 1;
-            if (innerBits > size * 8 || reader.Position + size * count > end)
+            if (count > int.MaxValue || innerBits > size * 8 || reader.Position + (long)size * count > end)
             {
                 throw new InvalidDataException("Invalid delta-set index map entries");
             }
@@ -52,8 +53,10 @@ namespace RoyT.TrueType.Tables.Variations
         /// <summary>
         /// Glyphs beyond the end of a short map reuse its last entry.
         /// </summary>
-        public DeltaSetIndex GetIndex(ushort glyphId) => Entries.Count == 0
+        public DeltaSetIndex GetIndex(ushort glyphId) => GetIndex((uint)glyphId);
+
+        public DeltaSetIndex GetIndex(uint index) => Entries.Count == 0
             ? DeltaSetIndex.None
-            : Entries[Math.Min(glyphId, Entries.Count - 1)];
+            : Entries[(int)Math.Min(index, (uint)Entries.Count - 1)];
     }
 }

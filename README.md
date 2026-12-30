@@ -22,6 +22,8 @@ To learn more about the TrueType font format and terminology used here see the [
 ## Why choose this library?
 - It can read the following tables of all fonts that exist in a standard Windows 10 installation:
     - [CMAP](https://learn.microsoft.com/en-us/typography/opentype/spec/cmap), character to glyph index mapping table
+    - [COLR](https://learn.microsoft.com/en-us/typography/opentype/spec/colr), color glyph layers and paint graphs
+    - [CPAL](https://learn.microsoft.com/en-us/typography/opentype/spec/cpal), color palettes, background preferences and label IDs
     - [CBLC](https://learn.microsoft.com/en-us/typography/opentype/spec/cblc), color bitmap sizes and glyph locations
     - [CBDT](https://learn.microsoft.com/en-us/typography/opentype/spec/cbdt), color bitmap images and glyph metrics
     - [FVAR](https://learn.microsoft.com/en-us/typography/opentype/spec/fvar), variation axes and named instances
@@ -55,6 +57,55 @@ Each parsed table property on `TrueTypeFont` is nullable. A missing table return
 including `cmap`, `name`, `head` and `maxp`. Check `TableRecordEntries` for the raw directory.
 If a companion table is missing, the dependent property also returns `null`. `hmtx` needs
 `hhea` and `maxp`, `vmtx` needs `vhea` and `maxp`, `CBDT` needs `CBLC`, and `cvar` needs `fvar`.
+
+## Inspecting color glyphs
+
+A COLR version 1 font can include version 0 fallback layers. Check each glyph for a
+version 1 paint first. If there is no paint, read the version 0 layers in drawing order.
+
+```csharp
+if (font.ColrTable is { } colr)
+{
+    if (colr.GetPaint(glyphId) is { } paint)
+    {
+        Console.WriteLine(paint.GetType().Name);
+    }
+    else
+    {
+        foreach (var layer in colr.GetLayers(glyphId))
+        {
+            var color = layer.UsesForeground ? "foreground" : $"palette entry {layer.PaletteIndex}";
+            Console.WriteLine($"Glyph {layer.GlyphId} uses {color}");
+        }
+    }
+}
+```
+
+`PaintColrLayers` selects `NumLayers` entries starting at `FirstLayerIndex` in `colr.LayerList`.
+`PaintColrGlyph` refers to another root via `colr.GetPaint`.
+
+## Resolving palette colors
+
+The same COLR glyph can use different CPAL palettes. For example, the first gradient
+in Bungee Spice's capital A uses entry 0 followed by entry 1. This example lists the
+default palette's colors in RGBA order.
+
+```csharp
+var font = TrueTypeFont.FromFile("BungeeSpice-Regular.ttf");
+if (font.CpalTable is { } cpal)
+{
+    foreach (var color in cpal.DefaultPalette.Colors)
+    {
+        Console.WriteLine($"#{color.Red:X2}{color.Green:X2}{color.Blue:X2}{color.Alpha:X2}");
+    }
+}
+```
+
+Use `cpal.Palettes[1]` to select the second palette. For a COLR gradient stop, call
+`palette.GetColor(stop.PaletteIndex, stop.Alpha, foreground)` to apply the stop opacity.
+The optional `foreground` is a `ColorRecord` supplied by the caller for index `0xFFFF`.
+The method returns `null` for an unavailable foreground or an out-of-range entry.
+Version 1 palettes can also provide background flags and label IDs for use with `NameHelper.GetName`.
 
 ## Extracting a color emoji
 
@@ -208,3 +259,4 @@ A few fonts are used for testing.
 * [Google Sans](https://fonts.google.com/specimen/Google+Sans) for various tables. OFL-1.1 license.
 * [NotoColorEmoji](https://github.com/googlefonts/noto-emoji) for bitmap tables. OFL-1.1 license.
 * [Hasklig](https://github.com/i-tu/Hasklig) for SVG tables. OFL-1.1 license.
+* [BungeeSpice-Regular](https://fonts.google.com/specimen/Bungee+Spice) for COLR and CPAL tables. OFL-1.1 license.
