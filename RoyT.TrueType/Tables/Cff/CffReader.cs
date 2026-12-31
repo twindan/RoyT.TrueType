@@ -7,7 +7,7 @@ using System.Text;
 
 namespace RoyT.TrueType.Tables.Cff
 {
-    internal sealed partial class CffReader(byte[] data)
+    internal sealed partial class CffReader(byte[] data, bool cff2 = false)
     {
         internal CffTable Read(ushort? glyphCount)
         {
@@ -52,7 +52,7 @@ namespace RoyT.TrueType.Tables.Cff
                 if (array.Length is 0 or > 256) throw new InvalidDataException("Invalid CFF FDArray");
                 fonts = Array.ConvertAll(array, ReadFontDictionary);
                 reader.Seek(Integer(ops, CffOperator.FDSelect));
-                select = ReadFDSelect(reader, count, fonts.Length);
+                select = Array.ConvertAll(ReadFDSelect(reader, count, fonts.Length), id => (byte)id);
             }
             else
             {
@@ -74,14 +74,16 @@ namespace RoyT.TrueType.Tables.Cff
         private string ReadString(ArraySegment<byte> bytes)
             => Encoding.ASCII.GetString(data, bytes.Offset, bytes.Count);
 
-        private ArraySegment<byte>[] ReadIndex(FontReader reader)
+        private ArraySegment<byte>[] ReadIndex(FontReader reader, int limit = int.MaxValue)
         {
-            int count = reader.ReadUInt16BigEndian();
+            uint rawCount = cff2 ? reader.ReadUInt32BigEndian() : reader.ReadUInt16BigEndian();
+            if (rawCount > limit) throw new InvalidDataException("Invalid CFF INDEX count");
+            int count = (int)rawCount;
             if (count == 0) return [];
 
             int size = reader.ReadByte();
             if (size is < 1 or > 4) throw new InvalidDataException("Invalid CFF INDEX offSize");
-            reader.EnsureAvailable((count + 1) * size);
+            reader.EnsureAvailable((count + 1L) * size);
             int start = (int)reader.Position + (count + 1) * size;
             var objects = new ArraySegment<byte>[count];
             int previous = start;
@@ -106,12 +108,16 @@ namespace RoyT.TrueType.Tables.Cff
         {
             var ops = ReadDict(bytes.Offset, bytes.Count);
             if (!ops.TryGetValue(CffOperator.Private, out var operands))
+            {
+                if (cff2) throw new InvalidDataException("Missing CFF2 Private DICT");
                 return new() { Operators = ops };
+            }
 
             if (operands.Count != 2) throw new InvalidDataException("Invalid CFF Private operands");
             int size = NonNegativeInteger(operands[0]);
             int offset = NonNegativeInteger(operands[1]);
-            var local = ReadDict(offset, size);
+            List<CffBlend>? blends = cff2 ? new() : null;
+            var local = ReadDict(offset, size, blends);
             ArraySegment<byte>[] subrs = [];
             if (local.ContainsKey(CffOperator.Subrs))
             {
@@ -122,7 +128,7 @@ namespace RoyT.TrueType.Tables.Cff
                 reader.Seek(offset + relative);
                 subrs = ReadIndex(reader);
             }
-            return new() { Operators = ops, PrivateDictionary = local, LocalSubroutines = subrs };
+            return new() { Operators = ops, PrivateDictionary = local, LocalSubroutines = subrs, Blends = blends ?? [] };
         }
 
         private static int Integer(IReadOnlyDictionary<CffOperator, IReadOnlyList<double>> ops,
@@ -141,24 +147,43 @@ namespace RoyT.TrueType.Tables.Cff
             return (int)value;
         }
 
-        private Dictionary<CffOperator, IReadOnlyList<double>> ReadDict(int offset, int size)
+        private Dictionary<CffOperator, IReadOnlyList<double>> ReadDict(int offset, int size, List<CffBlend>? blends = null)
         {
             if (offset > data.Length - size) throw new InvalidDataException("Invalid CFF DICT range");
             using var reader = new FontReader(new MemoryStream(data, offset, size, false));
             var result = new Dictionary<CffOperator, IReadOnlyList<double>>();
             var operands = new List<double>();
+            int vsIndex = 0;
+            int firstBlend = 0;
             while (reader.Position < size)
             {
                 int b = reader.ReadByte();
-                if (b <= 21)
+                if (b <= 21 || (cff2 && b <= 27))
                 {
                     if (b == 12) b = 0x0C00 | reader.ReadByte();
+                    if (blends != null)
+                    {
+                        if (b == (int)CffOperator.VsIndex)
+                        {
+                            if (operands.Count != 1 || blends.Count != 0 || result.ContainsKey(CffOperator.VsIndex))
+                                throw new InvalidDataException("Invalid CFF2 vsindex");
+                            vsIndex = NonNegativeInteger(operands[0]);
+                            GetRegionCount(vsIndex);
+                        }
+                        if (b == (int)CffOperator.Blend)
+                        {
+                            ReadBlend(operands, vsIndex, blends);
+                            continue;
+                        }
+                        for (; firstBlend < blends.Count; firstBlend++)
+                            blends[firstBlend] = blends[firstBlend] with { Operator = (CffOperator)b };
+                    }
                     result[(CffOperator)b] = operands.ToArray();
                     operands.Clear();
                     continue;
                 }
 
-                if (operands.Count >= 48) throw new InvalidDataException("Too many CFF DICT operands");
+                if (operands.Count >= (cff2 ? 513 : 48)) throw new InvalidDataException("Too many CFF DICT operands");
                 operands.Add(b switch
                 {
                     28 => reader.ReadInt16BigEndian(),

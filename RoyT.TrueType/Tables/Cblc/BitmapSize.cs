@@ -1,4 +1,5 @@
 using RoyT.TrueType.IO;
+using System;
 using System.Collections.Generic;
 using System.IO;
 
@@ -9,7 +10,28 @@ namespace RoyT.TrueType.Tables.Cblc
     /// </summary>
     public sealed class BitmapSize
     {
-        internal static BitmapSize FromReader(FontReader reader, long start, long headerSize, long end)
+        internal static BitmapSize[] ReadStrikes(FontReader reader, TableRecordEntry entry)
+        {
+            long start = entry.Offset;
+            long end = start + entry.Length;
+            uint count = reader.ReadUInt32BigEndian();
+            long headerSize = 8 + 48L * count;
+            if (headerSize > entry.Length)
+            {
+                throw new InvalidDataException("Truncated bitmap sizes");
+            }
+
+            var strikes = new BitmapSize[count];
+            for (int i = 0; i < strikes.Length; i++)
+            {
+                reader.Seek(start + 8 + 48L * i);
+                strikes[i] = FromReader(reader, start, headerSize, end, entry.Tag == TrueTypeTableNames.EBLC);
+            }
+
+            return strikes;
+        }
+
+        private static BitmapSize FromReader(FontReader reader, long start, long headerSize, long end, bool embedded)
         {
             var offset = reader.ReadUInt32BigEndian();
             var size = reader.ReadUInt32BigEndian();
@@ -17,7 +39,7 @@ namespace RoyT.TrueType.Tables.Cblc
             long list = start + offset;
             if (offset < headerSize || list + size > end || count * 8L > size || count > 65536)
             {
-                throw new InvalidDataException("Invalid CBLC index subtable list");
+                throw new InvalidDataException("Invalid bitmap index subtable list");
             }
 
             reader.ReadUInt32BigEndian(); // colorRef is unused
@@ -35,22 +57,41 @@ namespace RoyT.TrueType.Tables.Cblc
                 IndexSubtables = subtables,
             };
 
-            int previous = -1;
-            for (int i = 0; i < subtables.Length; i++)
+            reader.Seek(list);
+            var records = new (ushort First, ushort Last, uint Offset)[count];
+            uint firstOffset = uint.MaxValue;
+            for (int i = 0; i < records.Length; i++)
             {
-                reader.Seek(list + i * 8);
                 var first = reader.ReadUInt16BigEndian();
                 var last = reader.ReadUInt16BigEndian();
                 var relative = reader.ReadUInt32BigEndian();
-                if (first <= previous || first > last || first < strike.StartGlyphIndex || last > strike.EndGlyphIndex ||
-                    relative < count * 8L || relative + 8L > size)
-                {
-                    throw new InvalidDataException("Invalid CBLC glyph range or index offset");
-                }
+                if (first > last || first < strike.StartGlyphIndex || last > strike.EndGlyphIndex ||
+                    relative < count * 8L)
+                    throw new InvalidDataException("Invalid bitmap glyph range or index offset");
+
+                records[i] = (first, last, relative);
+                firstOffset = Math.Min(firstOffset, relative);
+            }
+
+            // MingLiU groups the lists before all subtables and reports a size
+            // for the separate subtable block. Keep both within the EBLC bounds.
+            long indexEnd = list + size;
+            if (embedded && count != 0 && firstOffset > count * 8L)
+                indexEnd = Math.Min(end, list + firstOffset + size);
+
+            // Batang has disjoint EBLC ranges in storage order instead of glyph order.
+            if (embedded)
+                Array.Sort(records, (a, b) => a.First.CompareTo(b.First));
+            for (int i = 0; i < records.Length; i++)
+            {
+                var (first, last, relative) = records[i];
+                if (i > 0 && first <= records[i - 1].Last)
+                    throw new InvalidDataException("Invalid bitmap glyph range order or overlap");
+                if (list + relative + 8 > indexEnd)
+                    throw new InvalidDataException("Invalid bitmap index offset");
 
                 reader.Seek(list + relative);
-                subtables[i] = IndexSubtable.FromReader(reader, first, last, list + size);
-                previous = last;
+                subtables[i] = IndexSubtable.FromReader(reader, first, last, indexEnd);
             }
 
             return strike;

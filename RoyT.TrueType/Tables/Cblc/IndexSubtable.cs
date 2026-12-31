@@ -20,7 +20,7 @@ namespace RoyT.TrueType.Tables.Cblc
             {
                 if (reader.Position + 12 > end)
                 {
-                    throw new InvalidDataException("Truncated CBLC shared metrics");
+                    throw new InvalidDataException("Truncated bitmap shared metrics");
                 }
 
                 imageSize = reader.ReadUInt32BigEndian();
@@ -32,13 +32,13 @@ namespace RoyT.TrueType.Tables.Cblc
             {
                 if (reader.Position + 4 > end)
                 {
-                    throw new InvalidDataException("Missing CBLC sparse glyph count");
+                    throw new InvalidDataException("Missing bitmap sparse glyph count");
                 }
 
                 uint glyphCount = reader.ReadUInt32BigEndian();
                 if (glyphCount > count)
                 {
-                    throw new InvalidDataException("Invalid CBLC sparse glyph count");
+                    throw new InvalidDataException("Invalid bitmap sparse glyph count");
                 }
 
                 count = (int)glyphCount;
@@ -50,11 +50,11 @@ namespace RoyT.TrueType.Tables.Cblc
                 2 => 0,
                 3 => (count + 1) * 2,
                 5 => count * 2,
-                _ => throw new InvalidDataException("Unsupported CBLC index format"),
+                _ => throw new InvalidDataException("Unsupported bitmap index format"),
             };
             if (reader.Position + bytes > end)
             {
-                throw new InvalidDataException("Truncated CBLC bitmap index");
+                throw new InvalidDataException("Truncated bitmap index");
             }
 
             var glyphs = sparse ? new ushort[count] : Array.Empty<ushort>();
@@ -70,7 +70,7 @@ namespace RoyT.TrueType.Tables.Cblc
                     {
                         if (glyph < first || glyph > last || (i > 0 && glyph <= glyphs[i - 1]))
                         {
-                            throw new InvalidDataException("Invalid CBLC sparse glyph ID");
+                            throw new InvalidDataException("Invalid bitmap sparse glyph ID");
                         }
 
                         glyphs[i] = glyph;
@@ -82,7 +82,7 @@ namespace RoyT.TrueType.Tables.Cblc
                     offsets[i] = format == 1 ? reader.ReadUInt32BigEndian() : reader.ReadUInt16BigEndian();
                     if (i > 0 && offsets[i] < offsets[i - 1])
                     {
-                        throw new InvalidDataException("Invalid CBLC bitmap offsets");
+                        throw new InvalidDataException("Invalid bitmap offsets");
                     }
                 }
             }

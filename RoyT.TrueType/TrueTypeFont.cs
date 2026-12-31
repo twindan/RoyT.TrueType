@@ -9,6 +9,11 @@ using RoyT.TrueType.Tables.Cblc;
 using RoyT.TrueType.Tables.Cmap;
 using RoyT.TrueType.Tables.Colr;
 using RoyT.TrueType.Tables.Cff;
+using RoyT.TrueType.Tables.Cff2;
+using RoyT.TrueType.Tables.Ebdt;
+using RoyT.TrueType.Tables.Eblc;
+using RoyT.TrueType.Tables.Ebsc;
+using RoyT.TrueType.Tables.Sbix;
 using RoyT.TrueType.Tables.Glyf;
 using RoyT.TrueType.Tables.Cpal;
 using RoyT.TrueType.Tables.Cvar;
@@ -87,6 +92,7 @@ namespace RoyT.TrueType
             }
 
             var cblc = Read(TrueTypeTableNames.CBLC, CblcTable.FromReader);
+            var eblc = Read(TrueTypeTableNames.EBLC, EblcTable.FromReader);
             var fvar = Read(TrueTypeTableNames.fvar, FvarTable.FromReader);
             var head = Read(TrueTypeTableNames.head, HeadTable.FromReader);
             var maxp = Read(TrueTypeTableNames.maxp, MaxpTable.FromReader);
@@ -108,9 +114,17 @@ namespace RoyT.TrueType
                     (r, entry) => GlyfTable.FromReader(r, entry, loca)),
                 CffTable = Read(TrueTypeTableNames.CFF,
                     (r, entry) => CffTable.FromReader(r, entry, maxp?.NumGlyphs)),
+                Cff2Table = Read(TrueTypeTableNames.CFF2,
+                    (r, entry) => Cff2Table.FromReader(r, entry, maxp?.NumGlyphs)),
                 MaxpTable = maxp,
                 Os2Table = Read(TrueTypeTableNames.OS2, Os2Table.FromReader),
                 CblcTable = cblc,
+                EblcTable = eblc,
+                EbdtTable = eblc == null ? null : Read(TrueTypeTableNames.EBDT,
+                    (r, entry) => EbdtTable.FromReader(r, entry, eblc)),
+                EbscTable = Read(TrueTypeTableNames.EBSC, EbscTable.FromReader),
+                SbixTable = maxp == null ? null : Read(TrueTypeTableNames.sbix,
+                    (r, entry) => SbixTable.FromReader(r, entry, maxp.NumGlyphs)),
                 CbdtTable = cblc == null ? null : Read(TrueTypeTableNames.CBDT,
                     (r, entry) => CbdtTable.FromReader(r, entry, cblc)),
                 FvarTable = fvar,
@@ -221,6 +235,18 @@ namespace RoyT.TrueType
         /// </summary>
         public CbdtTable? CbdtTable { get; init; }
 
+        /// <summary>Embedded bitmap strikes and glyph locations.</summary>
+        public EblcTable? EblcTable { get; init; }
+
+        /// <summary>Embedded bitmap images, components and metrics.</summary>
+        public EbdtTable? EbdtTable { get; init; }
+
+        /// <summary>Substitute strikes and metrics for scaled embedded bitmaps.</summary>
+        public EbscTable? EbscTable { get; init; }
+
+        /// <summary>Standard bitmap graphics and glyph origins.</summary>
+        public SbixTable? SbixTable { get; init; }
+
         /// <summary>
         /// Contains the (translated) name of this font, copyright notices, etc...
         /// </summary>
@@ -298,6 +324,9 @@ namespace RoyT.TrueType
 
         /// <summary>Compact Font Format version 1 dictionaries and Type 2 glyph programs.</summary>
         public CffTable? CffTable { get; init; }
+
+        /// <summary>Compact Font Format version 2 dictionaries, variation data and glyph programs.</summary>
+        public Cff2Table? Cff2Table { get; init; }
 
         /// <summary>Script and language-specific justification rules.</summary>
         public JstfTable? JstfTable { get; init; }

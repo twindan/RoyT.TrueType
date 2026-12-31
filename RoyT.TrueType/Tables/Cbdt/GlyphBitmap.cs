@@ -26,11 +26,11 @@ namespace RoyT.TrueType.Tables.Cbdt
 
             if (metricsSize > length)
             {
-                throw new InvalidDataException("Missing CBDT glyph metrics");
+                throw new InvalidDataException("Missing bitmap glyph metrics");
             }
 
             var metrics = metricsSize == 0
-                ? index.BigMetrics ?? throw new InvalidDataException("Missing CBDT glyph metrics")
+                ? index.BigMetrics ?? throw new InvalidDataException("Missing bitmap glyph metrics")
                 : BitmapGlyphMetrics.FromReader(reader, metricsSize == 8);
             if (format == 8 || format == 9)
             {
@@ -38,14 +38,14 @@ namespace RoyT.TrueType.Tables.Cbdt
                 int countPosition = format == 8 ? 6 : 8;
                 if (countPosition + 2 > length)
                 {
-                    throw new InvalidDataException("Missing CBDT component count");
+                    throw new InvalidDataException("Missing bitmap component count");
                 }
 
                 reader.Seek(countPosition);
                 var count = reader.ReadUInt16BigEndian();
                 if (reader.Position + 4 * count > length)
                 {
-                    throw new InvalidDataException("Truncated CBDT components");
+                    throw new InvalidDataException("Truncated bitmap components");
                 }
 
                 var components = new BitmapComponent[count];
@@ -82,7 +82,7 @@ namespace RoyT.TrueType.Tables.Cbdt
 
             if (reader.Position + byteCount > length)
             {
-                throw new InvalidDataException("Truncated CBDT image data");
+                throw new InvalidDataException("Truncated bitmap image data");
             }
 
             return new()

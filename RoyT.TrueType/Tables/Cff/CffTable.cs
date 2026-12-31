@@ -63,7 +63,11 @@ namespace RoyT.TrueType.Tables.Cff
         public IReadOnlyDictionary<CffOperator, IReadOnlyList<double>> PrivateDictionary { get; init; }
             = new Dictionary<CffOperator, IReadOnlyList<double>>();
         public IReadOnlyList<ArraySegment<byte>> LocalSubroutines { get; init; } = [];
+        /// <summary>CFF2 variation deltas for operands in the private dictionary.</summary>
+        public IReadOnlyList<CffBlend> Blends { get; init; } = [];
     }
+
+    public sealed record CffBlend(CffOperator Operator, int OperandIndex, int VsIndex, IReadOnlyList<double> Deltas);
 
     /// <summary>Top, Font and Private DICT operators. Escaped operators include the 0x0C prefix.</summary>
     public enum CffOperator : ushort
@@ -72,6 +76,7 @@ namespace RoyT.TrueType.Tables.Cff
         BlueValues = 6, OtherBlues = 7, FamilyBlues = 8, FamilyOtherBlues = 9,
         StdHW = 10, StdVW = 11, UniqueId = 13, Xuid = 14, Charset = 15, Encoding = 16,
         CharStrings = 17, Private = 18, Subrs = 19, DefaultWidthX = 20, NominalWidthX = 21,
+        VsIndex = 22, Blend = 23, VariationStore = 24,
         Copyright = 0x0C00, IsFixedPitch = 0x0C01, ItalicAngle = 0x0C02,
         UnderlinePosition = 0x0C03, UnderlineThickness = 0x0C04, PaintType = 0x0C05,
         CharStringType = 0x0C06, FontMatrix = 0x0C07, StrokeWidth = 0x0C08,

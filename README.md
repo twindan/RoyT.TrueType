@@ -26,6 +26,10 @@ To learn more about the TrueType font format and terminology used here see the [
     - [CPAL](https://learn.microsoft.com/en-us/typography/opentype/spec/cpal), color palettes, background preferences and label IDs
     - [CBLC](https://learn.microsoft.com/en-us/typography/opentype/spec/cblc), color bitmap sizes and glyph locations
     - [CBDT](https://learn.microsoft.com/en-us/typography/opentype/spec/cbdt), color bitmap images and glyph metrics
+    - [sbix](https://learn.microsoft.com/en-us/typography/opentype/spec/sbix), bitmap graphics and glyph origins
+    - [EBLC](https://learn.microsoft.com/en-us/typography/opentype/spec/eblc), embedded bitmap strikes and glyph locations
+    - [EBDT](https://learn.microsoft.com/en-us/typography/opentype/spec/ebdt), packed glyph bitmaps, metrics and components
+    - [EBSC](https://learn.microsoft.com/en-us/typography/opentype/spec/ebsc), substitute bitmap sizes and scaling metrics
     - [FVAR](https://learn.microsoft.com/en-us/typography/opentype/spec/fvar), variation axes and named instances
     - [AVAR](https://learn.microsoft.com/en-us/typography/opentype/spec/avar), normalized axis coordinate mappings
     - [CVAR](https://learn.microsoft.com/en-us/typography/opentype/spec/cvar), control value variations
@@ -51,6 +55,7 @@ To learn more about the TrueType font format and terminology used here see the [
     - [loca](https://learn.microsoft.com/en-us/typography/opentype/spec/loca), offsets into the glyph data
     - [glyf](https://learn.microsoft.com/en-us/typography/opentype/spec/glyf), simple and composite TrueType glyphs
     - [CFF ](https://learn.microsoft.com/en-us/typography/opentype/spec/cff), Compact Font Format version 1 dictionaries and Type 2 programs
+    - [CFF2](https://learn.microsoft.com/en-us/typography/opentype/spec/cff2), version 2 dictionaries, glyph programs and variation data
     - [STAT](https://learn.microsoft.com/en-us/typography/opentype/spec/stat), design axes and named style attributes
     - [SVG](https://learn.microsoft.com/en-us/typography/opentype/spec/svg), plain and gzip-compressed SVG glyph documents
     - [POST](https://learn.microsoft.com/en-us/typography/opentype/spec/post), PostScript metrics and glyph names
@@ -78,7 +83,8 @@ Each parsed table property on `TrueTypeFont` is nullable. A missing table return
 including `cmap`, `name`, `head` and `maxp`. Check `TableRecordEntries` for the raw directory.
 If a companion table is missing, the dependent property also returns `null`. `hmtx` needs
 `hhea` and `maxp`, `vmtx` needs `vhea` and `maxp`, `CBDT` needs `CBLC`, `loca` needs
-`head` and `maxp`, `glyf` needs `loca`, `hdmx` needs `maxp`, and `cvar` needs `fvar`.
+`head` and `maxp`, `glyf` needs `loca`, `hdmx` and `sbix` need `maxp`, `EBDT` needs
+`EBLC`, and `cvar` needs `fvar`.
 Some older fonts have unsupported PCLT versions or device records too short for
 the glyph count in `maxp`. The affected property is null in those cases.
 
@@ -119,6 +125,12 @@ else if (font.CffTable is { } cff)
     var program = cff.CharStrings[glyphId];
     var localSubroutines = cff.GetFontDictionary(glyphId).LocalSubroutines;
 }
+else if (font.Cff2Table is { } cff2)
+{
+    var program = cff2.CharStrings[glyphId];
+    var dictionary = cff2.GetFontDictionary(glyphId);
+    var variationStore = cff2.VariationStore;
+}
 ```
 
 `GetGlyph` decodes one glyph on demand, even after the font stream closes.
@@ -129,6 +141,8 @@ glyph has no points or components.
 For CID-keyed CFF fonts, `GetGlyphName` returns null and `Charset[glyphId]` gives
 the CID. DICT operands retain their encoded order, including delta arrays.
 The reader exposes Type 2 programs and TrueType instructions without executing them.
+For CFF2, `PrivateDictionary` contains default operands. `Blends` associates their
+variation deltas with an operator, operand index and variation data index.
 
 ## Inspecting color glyphs
 
@@ -199,6 +213,34 @@ strike containing the glyph. To choose a size, inspect `font.CblcTable.Strikes` 
 zero-based index to `TryGetBitmap(glyphId, strikeIndex, out var bitmap)`.
 Formats 17, 18 and 19 return the original PNG bytes. Other supported formats expose packed
 pixels or component records. The example looks up one Unicode code point at a time.
+
+## Reading standard and embedded bitmaps
+
+```csharp
+var glyphId = GlyphHelper.GetGlyphIndex('A', font);
+if (font.SbixTable is { } sbix && sbix.TryGetBitmap(glyphId, out var graphic))
+{
+    var type = graphic.GraphicType;
+    var bytes = graphic.ImageData;
+}
+
+if (font.EbdtTable is { } ebdt && ebdt.TryGetBitmap(glyphId, out var embedded))
+{
+    var metrics = embedded.Metrics;
+    var pixels = embedded.ImageData;
+    var components = embedded.Components;
+}
+var scale = font.EbscTable?.GetScale(16, 16);
+```
+
+Both lookups also accept a zero-based strike index. The sbix reader follows
+`dupe` references within the strike and preserves the requested glyph's origin.
+Graphic tags retain all four characters, including the space in `png `.
+
+EBLC provides strike sizes and bit depths. EBDT formats 1 and 6 align each row
+to a byte boundary, while formats 2, 5 and 7 pack rows continuously. Formats
+8 and 9 expose component references. EBSC supplies substitute sizes and line
+metrics for the requested size. The caller handles image scaling.
 
 ## Reading Wingdings thresholds and signatures
 
@@ -413,3 +455,5 @@ A few fonts are used for testing.
 * [NotoColorEmoji](https://github.com/googlefonts/noto-emoji) for bitmap tables. OFL-1.1 license.
 * [Hasklig](https://github.com/i-tu/Hasklig) for SVG tables. OFL-1.1 license.
 * [BungeeSpice-Regular](https://fonts.google.com/specimen/Bungee+Spice) for COLR and CPAL tables. OFL-1.1 license.
+* `TestFont-Regular-sbix.ttf` generated with FontLab 8 for sbix.
+* `Fake-Bitmap.ttf` and `FakeCFF2.otf` generated with FontTools for the embedded bitmap and CFF2 tables.

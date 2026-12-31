@@ -12,8 +12,6 @@ namespace RoyT.TrueType.Tables.Cblc
     {
         public static CblcTable FromReader(FontReader reader, TableRecordEntry entry)
         {
-            long start = entry.Offset;
-            long end = start + entry.Length;
             if (entry.Length < 8)
             {
                 throw new InvalidDataException("Invalid CBLC table length");
@@ -27,20 +25,7 @@ namespace RoyT.TrueType.Tables.Cblc
                 return Empty;
             }
 
-            uint count = reader.ReadUInt32BigEndian();
-            long headerSize = 8 + 48L * count;
-            if (headerSize > entry.Length)
-            {
-                throw new InvalidDataException("Truncated CBLC bitmap sizes");
-            }
-
-            var strikes = new BitmapSize[count];
-            for (int i = 0; i < strikes.Length; i++)
-            {
-                reader.Seek(start + 8 + 48L * i);
-                strikes[i] = BitmapSize.FromReader(reader, start, headerSize, end);
-            }
-
+            var strikes = BitmapSize.ReadStrikes(reader, entry);
             return new() { MajorVersion = major, MinorVersion = minor, Strikes = strikes };
         }
 

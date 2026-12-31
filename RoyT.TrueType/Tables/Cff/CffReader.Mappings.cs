@@ -84,23 +84,25 @@ namespace RoyT.TrueType.Tables.Cff
             return encoding;
         }
 
-        private static byte[] ReadFDSelect(FontReader reader, int count, int fontCount)
+        private ushort[] ReadFDSelect(FontReader reader, int count, int fontCount)
         {
-            byte[] select;
-            switch (reader.ReadByte())
+            var select = new ushort[count];
+            var format = reader.ReadByte();
+            switch (format)
             {
                 case 0:
-                    select = reader.ReadBytes(count);
+                    for (int i = 0; i < count; i++) select[i] = reader.ReadByte();
                     break;
                 case 3:
-                    select = new byte[count];
-                    int ranges = reader.ReadUInt16BigEndian();
-                    int first = reader.ReadUInt16BigEndian();
-                    if (first != 0) throw new InvalidDataException("Invalid initial CFF FDSelect glyph");
+                case 4 when cff2:
+                    uint ReadId() => format == 4 ? reader.ReadUInt32BigEndian() : reader.ReadUInt16BigEndian();
+                    uint ranges = ReadId();
+                    uint first = ReadId();
+                    if (first != 0 || ranges > count) throw new InvalidDataException("Invalid CFF FDSelect header");
                     for (int i = 0; i < ranges; i++)
                     {
-                        byte index = reader.ReadByte();
-                        int next = reader.ReadUInt16BigEndian();
+                        ushort index = format == 4 ? reader.ReadUInt16BigEndian() : reader.ReadByte();
+                        uint next = ReadId();
                         if (next <= first || next > count)
                             throw new InvalidDataException("Invalid CFF FDSelect range");
                         while (first < next) select[first++] = index;

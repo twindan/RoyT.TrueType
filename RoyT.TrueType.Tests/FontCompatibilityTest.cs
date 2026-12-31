@@ -41,6 +41,11 @@ namespace RoyT.TrueType.Tests
             Assert.Null(font.LocaTable);
             Assert.Null(font.GlyfTable);
             Assert.Null(font.CffTable);
+            Assert.Null(font.Cff2Table);
+            Assert.Null(font.SbixTable);
+            Assert.Null(font.EblcTable);
+            Assert.Null(font.EbdtTable);
+            Assert.Null(font.EbscTable);
             Assert.Null(font.JstfTable);
             Assert.Null(font.CvtTable);
             Assert.Null(font.FpgmTable);
@@ -75,7 +80,7 @@ namespace RoyT.TrueType.Tests
         [Fact]
         public void ShouldKeepDirectoryRecordsWhenCompanionTablesAreMissing()
         {
-            var tags = new[] { "CBDT", "cvar", "hmtx", "vmtx" };
+            var tags = new[] { "CBDT", "EBDT", "sbix", "cvar", "hmtx", "vmtx" };
             var bytes = new byte[12 + 16 * tags.Length];
             bytes[1] = 1;
             bytes[5] = (byte)tags.Length;
@@ -89,6 +94,8 @@ namespace RoyT.TrueType.Tests
 
             Assert.All(tags, tag => Assert.True(font.TableRecordEntries.ContainsKey(tag)));
             Assert.Null(font.CbdtTable);
+            Assert.Null(font.EbdtTable);
+            Assert.Null(font.SbixTable);
             Assert.Null(font.CvarTable);
             Assert.Null(font.HmtxTable);
             Assert.Null(font.VmtxTable);

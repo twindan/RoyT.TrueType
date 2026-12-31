@@ -7,20 +7,13 @@
         /// </summary>
         public static readonly string[] AllSupportedTables =
         [
-            avar, BASE, CBDT, CBLC, CFF, cmap, COLR, CPAL, cvar, cvt,  
-            DSIG, fpgm, fvar, gasp, GDEF, glyf, GPOS, GSUB, gvar, hdmx, head,
-            hhea, hmtx, HVAR, JSTF, kern, loca, LTSH, MATH, maxp, MERG, meta,
-            MVAR, name, OS2, PCLT, post, prep, STAT, SVG, VDMX, vhea, vmtx, VORG,
-            VVAR
+            avar, BASE, CBDT, CBLC, CFF, CFF2, cmap, COLR, CPAL, cvar,
+            cvt, DSIG, EBDT, EBLC, EBSC, fpgm, fvar, gasp, GDEF, glyf,
+            GPOS, GSUB, gvar, hdmx, head, hhea, hmtx, HVAR, JSTF, kern,
+            loca, LTSH, MATH, maxp, MERG, meta, MVAR, name, OS2, PCLT,
+            post, prep, sbix, STAT, SVG, VDMX, vhea, vmtx, VORG, VVAR
         ];
         
-        // Current unsupported (specimens not yet found)
-        //  CFF2: https://learn.microsoft.com/en-us/typography/opentype/spec/cff2
-        //  EBDT: https://learn.microsoft.com/en-us/typography/opentype/spec/ebdt
-        //  EBLC: https://learn.microsoft.com/en-us/typography/opentype/spec/eblc
-        //  EBSC: https://learn.microsoft.com/en-us/typography/opentype/spec/ebsc
-        //  sbix: https://learn.microsoft.com/en-us/typography/opentype/spec/sbix
-
         /// <summary>
         /// <see href="https://learn.microsoft.com/en-us/typography/opentype/spec/avar">Axis Variations Table</see>
         /// </summary>
@@ -45,6 +38,11 @@
         /// <see href="https://learn.microsoft.com/en-us/typography/opentype/spec/cff">Compact Font Format (Version 1)</see>
         /// </summary>
         public const string CFF = "CFF ";
+
+        /// <summary>
+        /// <see href="https://learn.microsoft.com/en-us/typography/opentype/spec/cff2">Compact Font Format Version 2 Table</see>
+        /// </summary>
+        public const string CFF2 = "CFF2";
         
         /// <summary>
         /// <see href="https://learn.microsoft.com/en-us/typography/opentype/spec/cmap">Character to Glyph Index Mapping Table</see>
@@ -75,6 +73,21 @@
         /// <see href="https://learn.microsoft.com/en-us/typography/opentype/spec/dsig">Digital Signature Table</see>
         /// </summary>
         public const string DSIG = "DSIG";
+
+        /// <summary>
+        /// <see href="https://learn.microsoft.com/en-us/typography/opentype/spec/ebdt">Embedded Bitmap Data Table</see>
+        /// </summary>
+        public const string EBDT = "EBDT";
+
+        /// <summary>
+        /// <see href="https://learn.microsoft.com/en-us/typography/opentype/spec/eblc">Embedded Bitmap Location Table</see>
+        /// </summary>
+        public const string EBLC = "EBLC";
+
+        /// <summary>
+        /// <see href="https://learn.microsoft.com/en-us/typography/opentype/spec/ebsc">Embedded Bitmap Scaling Table</see>
+        /// </summary>
+        public const string EBSC = "EBSC";
         
         /// <summary>
         /// <see href="https://learn.microsoft.com/en-us/typography/opentype/spec/fpgm">Font Program</see>
@@ -210,6 +223,11 @@
         /// <see href="https://learn.microsoft.com/en-us/typography/opentype/spec/prep">Control Value Program</see>
         /// </summary>
         public const string prep = "prep";
+
+        /// <summary>
+        /// <see href="https://learn.microsoft.com/en-us/typography/opentype/spec/sbix">Standard Bitmap Graphics Table</see>
+        /// </summary>
+        public const string sbix = "sbix";
         
         /// <summary>
         /// <see href="https://learn.microsoft.com/en-us/typography/opentype/spec/stat">Style Attributes Table</see>
