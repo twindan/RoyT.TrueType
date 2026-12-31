@@ -69,6 +69,9 @@
         public const string jstf = "JSTF";
         public const string cvt = "cvt ";
         public const string fpgm = "fpgm";
+        public const string merg = "MERG";
+        public const string meta = "meta";
+        public const string prep = "prep";
         public const string vdmx = "VDMX";
         public const string dsig = "DSIG";
         public const string ltsh = "LTSH";

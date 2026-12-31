@@ -45,7 +45,7 @@ namespace RoyT.TrueType.Tables.Layout
             return coverage;
         }
 
-        private GlyphRange[] ReadRanges(int start, bool coverage = false)
+        private GlyphRange[] ReadRanges(int start, bool coverage = false, bool deferOrderCheck = false)
         {
             int previous = -1;
             return ReadArray(start + 4, U16(start + 2), 6, p =>
@@ -54,7 +54,7 @@ namespace RoyT.TrueType.Tables.Layout
                 var last = U16(p + 2);
                 // Inter repeats a boundary glyph in two coverage slots. Keep both
                 // slots so subsequent substitution indices stay aligned.
-                if (first < previous || (first == previous && !coverage) || first > last)
+                if (!deferOrderCheck && (first < previous || (first == previous && !coverage) || first > last))
                 {
                     throw new InvalidDataException("Invalid layout glyph range");
                 }
@@ -64,7 +64,7 @@ namespace RoyT.TrueType.Tables.Layout
             });
         }
 
-        private ClassDefinition? ReadClassDef(int origin, int field)
+        private ClassDefinition? ReadClassDef(int origin, int field, bool deferOrderCheck = false)
         {
             if (U16(field) == 0)
             {
@@ -77,7 +77,7 @@ namespace RoyT.TrueType.Tables.Layout
                 definition = U16(start) switch
                 {
                     1 => new() { Format = 1, StartGlyphId = U16(start + 2), ClassValues = Values(start + 4) },
-                    2 => new() { Format = 2, Ranges = ReadRanges(start) },
+                    2 => new() { Format = 2, Ranges = ReadRanges(start, deferOrderCheck: deferOrderCheck) },
                     _ => throw new InvalidDataException("Unknown layout class definition format"),
                 };
                 classes.Add(start, definition);

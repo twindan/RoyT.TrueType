@@ -35,6 +35,9 @@ To learn more about the TrueType font format and terminology used here see the [
     - [JSTF](https://learn.microsoft.com/en-us/typography/opentype/spec/jstf), justification priorities and extender glyphs
     - [cvt](https://learn.microsoft.com/en-us/typography/opentype/spec/cvt), signed control values for hinting
     - [fpgm](https://learn.microsoft.com/en-us/typography/opentype/spec/fpgm), TrueType font program bytecode
+    - [prep](https://learn.microsoft.com/en-us/typography/opentype/spec/prep), TrueType control value program bytecode
+    - [MERG](https://learn.microsoft.com/en-us/typography/opentype/spec/merg), glyph merge classes and directional flags
+    - [meta](https://learn.microsoft.com/en-us/typography/opentype/spec/meta), tagged metadata and language declarations
     - [VDMX](https://learn.microsoft.com/en-us/typography/opentype/spec/vdmx), vertical device metrics by aspect ratio and pixel height
     - [DSIG](https://learn.microsoft.com/en-us/typography/opentype/spec/dsig), digital signature records and PKCS#7 packets
     - [LTSH](https://learn.microsoft.com/en-us/typography/opentype/spec/ltsh), linear advance width thresholds by glyph ID
@@ -157,6 +160,21 @@ the block header. The parser does not verify signatures. When reading a collecti
 `CollectionDsigTable` holds the shared collection signature separately from each
 font's `DsigTable`.
 
+## Reading metadata and merge rules
+
+```csharp
+var path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Fonts), "consola.ttf");
+var font = TrueTypeFont.FromFile(path);
+var designLanguages = font.MetaTable?.DesignLanguages;
+var supportedLanguages = font.MetaTable?.SupportedLanguages;
+var maps = font.MetaTable?.DataMaps;
+var flags = font.MergTable?.GetMergeFlags(1, 2);
+```
+
+Each data map preserves the original bytes, including private binary metadata.
+Pass glyph IDs in logical order to `GetMergeFlags`. The result includes flags for
+both visual directions.
+
 ## Reading justification and hinting data
 
 ```csharp
@@ -166,12 +184,13 @@ var arabic = font.JstfTable?.Scripts.FirstOrDefault(s => s.ScriptTag == "arab");
 var extenders = arabic?.ExtenderGlyphs;
 var controlValues = font.CvtTable?.Values;
 var instructions = font.FpgmTable?.Instructions;
+var controlValueProgram = font.PrepTable?.Instructions;
 var metrics = font.VdmxTable?.GetGroup(96, 96)?.GetMetrics(12);
 ```
 
 JSTF priorities list GSUB and GPOS lookup indices to enable or disable during shrinkage
 and extension. Each priority can also contain its own maximum positioning adjustments.
-The library exposes the font program bytes without executing them.
+The library exposes both programs as instruction bytes without executing them.
 
 `GetGroup` selects the first matching device aspect ratio. `GetMetrics` returns the
 vertical limits in pixels for an exact pixels-per-em height, or `null` if the group

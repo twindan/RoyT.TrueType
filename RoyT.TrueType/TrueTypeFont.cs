@@ -11,6 +11,8 @@ using RoyT.TrueType.Tables.Colr;
 using RoyT.TrueType.Tables.Cpal;
 using RoyT.TrueType.Tables.Cvar;
 using RoyT.TrueType.Tables.Dsig;
+using RoyT.TrueType.Tables.Merg;
+using RoyT.TrueType.Tables.Meta;
 using RoyT.TrueType.Tables.Fvar;
 using RoyT.TrueType.Tables.Gsub;
 using RoyT.TrueType.Tables.Gvar;
@@ -68,7 +70,7 @@ namespace RoyT.TrueType
             var offsetTable = OffsetTable.FromReader(reader);
             var entries = ReadTableRecords(reader, offsetTable);
 
-            T? Read<T>(string tag, Func<FontReader, TableRecordEntry, T> parse) where T : class
+            T? Read<T>(string tag, Func<FontReader, TableRecordEntry, T?> parse) where T : class
                 => entries.TryGetValue(tag, out var entry) ? parse(reader, entry) : null;
 
             T? ReadBounded<T>(string tag, Func<FontReader, T> parse) where T : class
@@ -114,6 +116,9 @@ namespace RoyT.TrueType
                 JstfTable = Read(TrueTypeTableNames.jstf, JstfTable.FromReader),
                 CvtTable = Read(TrueTypeTableNames.cvt, CvtTable.FromReader),
                 FpgmTable = Read(TrueTypeTableNames.fpgm, FpgmTable.FromReader),
+                MergTable = Read(TrueTypeTableNames.merg, MergTable.FromReader),
+                MetaTable = Read(TrueTypeTableNames.meta, MetaTable.FromReader),
+                PrepTable = Read(TrueTypeTableNames.prep, PrepTable.FromReader),
                 VdmxTable = Read(TrueTypeTableNames.vdmx, VdmxTable.FromReader),
                 DsigTable = Read(TrueTypeTableNames.dsig, DsigTable.FromReader),
                 CollectionDsigTable = collectionSignature,
@@ -280,6 +285,15 @@ namespace RoyT.TrueType
 
         /// <summary>TrueType font program bytecode.</summary>
         public FpgmTable? FpgmTable { get; init; }
+
+        /// <summary>Glyph merge classes and directional antialiasing rules (MERG).</summary>
+        public MergTable? MergTable { get; init; }
+
+        /// <summary>Tagged font metadata, including language declarations (meta).</summary>
+        public MetaTable? MetaTable { get; init; }
+
+        /// <summary>TrueType control value program (prep).</summary>
+        public PrepTable? PrepTable { get; init; }
 
         /// <summary>Vertical device metrics by aspect ratio and pixel height.</summary>
         public VdmxTable? VdmxTable { get; init; }
