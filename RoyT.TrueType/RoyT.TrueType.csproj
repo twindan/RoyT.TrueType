@@ -9,6 +9,7 @@
     <Product />
     <Description>A TrueType parser for reading, glyphIds, names, descriptions, and kerning information from TrueType fonts.</Description>
     <Copyright/>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageLicenseUrl>https://github.com/twindan/TrueType/blob/master/LICENSE</PackageLicenseUrl>
     <PackageProjectUrl>https://github.com/twindan/TrueType</PackageProjectUrl>
     <RepositoryUrl>https://github.com/twindan/TrueType</RepositoryUrl>
