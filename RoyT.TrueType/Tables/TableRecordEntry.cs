@@ -15,7 +15,7 @@ namespace RoyT.TrueType.Tables
         }
 
 
-        private TableRecordEntry(string tag, uint checksum, uint offset, uint length)
+        internal TableRecordEntry(string tag, uint checksum, uint offset, uint length)
         {
             this.Tag = tag;
             this.Checksum = checksum;

@@ -10,6 +10,7 @@ using RoyT.TrueType.Tables.Cmap;
 using RoyT.TrueType.Tables.Colr;
 using RoyT.TrueType.Tables.Cpal;
 using RoyT.TrueType.Tables.Cvar;
+using RoyT.TrueType.Tables.Dsig;
 using RoyT.TrueType.Tables.Fvar;
 using RoyT.TrueType.Tables.Gsub;
 using RoyT.TrueType.Tables.Gvar;
@@ -45,18 +46,24 @@ namespace RoyT.TrueType
             using var reader = new FontReader(fstream);
 
             var header = TtcHeader.Parse(reader);
+            var collectionSignature = header.DsigTag == 0x44534947
+                ? DsigTable.FromReader(reader, new TableRecordEntry(TrueTypeTableNames.dsig, 0, header.DsigOffset, header.DsigLength))
+                : null;
 
             List<TrueTypeFont> fonts = new();
             foreach (var offset in header.TableDirectoryOffsets)
             {
                 reader.Seek(offset);
-                fonts.Add(FromStream(reader, path));
+                fonts.Add(FromStream(reader, path, collectionSignature));
             }
 
             return fonts;
         }
 
         public static TrueTypeFont FromStream(FontReader reader, string source)
+            => FromStream(reader, source, null);
+
+        private static TrueTypeFont FromStream(FontReader reader, string source, DsigTable? collectionSignature)
         {
             var offsetTable = OffsetTable.FromReader(reader);
             var entries = ReadTableRecords(reader, offsetTable);
@@ -108,6 +115,9 @@ namespace RoyT.TrueType
                 CvtTable = Read(TrueTypeTableNames.cvt, CvtTable.FromReader),
                 FpgmTable = Read(TrueTypeTableNames.fpgm, FpgmTable.FromReader),
                 VdmxTable = Read(TrueTypeTableNames.vdmx, VdmxTable.FromReader),
+                DsigTable = Read(TrueTypeTableNames.dsig, DsigTable.FromReader),
+                CollectionDsigTable = collectionSignature,
+                LtshTable = Read(TrueTypeTableNames.ltsh, LtshTable.FromReader),
                 GposTable = Read(TrueTypeTableNames.gpos, GposTable.FromReader),
                 GsubTable = Read(TrueTypeTableNames.gsub, GsubTable.FromReader),
                 PostTable = Read(TrueTypeTableNames.post, PostTable.FromReader),
@@ -273,6 +283,15 @@ namespace RoyT.TrueType
 
         /// <summary>Vertical device metrics by aspect ratio and pixel height.</summary>
         public VdmxTable? VdmxTable { get; init; }
+
+        /// <summary>Digital signatures in this font's table directory.</summary>
+        public DsigTable? DsigTable { get; init; }
+
+        /// <summary>Digital signatures covering the entire collection, shared by its fonts.</summary>
+        public DsigTable? CollectionDsigTable { get; init; }
+
+        /// <summary>Linear advance width thresholds in pixels per em, indexed by glyph ID.</summary>
+        public LtshTable? LtshTable { get; init; }
 
         /// <summary>
         /// PostScript metrics and glyph names indexed by glyph ID.

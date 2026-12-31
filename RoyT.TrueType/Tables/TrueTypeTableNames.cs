@@ -70,6 +70,8 @@
         public const string cvt = "cvt ";
         public const string fpgm = "fpgm";
         public const string vdmx = "VDMX";
+        public const string dsig = "DSIG";
+        public const string ltsh = "LTSH";
 
         /// <summary>
         /// PostScript Table

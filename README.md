@@ -36,6 +36,8 @@ To learn more about the TrueType font format and terminology used here see the [
     - [cvt](https://learn.microsoft.com/en-us/typography/opentype/spec/cvt), signed control values for hinting
     - [fpgm](https://learn.microsoft.com/en-us/typography/opentype/spec/fpgm), TrueType font program bytecode
     - [VDMX](https://learn.microsoft.com/en-us/typography/opentype/spec/vdmx), vertical device metrics by aspect ratio and pixel height
+    - [DSIG](https://learn.microsoft.com/en-us/typography/opentype/spec/dsig), digital signature records and PKCS#7 packets
+    - [LTSH](https://learn.microsoft.com/en-us/typography/opentype/spec/ltsh), linear advance width thresholds by glyph ID
     - [GPOS](https://learn.microsoft.com/en-us/typography/opentype/spec/gpos), glyph positioning, kerning pairs and mark anchors
     - [BASE](https://learn.microsoft.com/en-us/typography/opentype/spec/base), horizontal and vertical baselines and script extents
     - [loca](https://learn.microsoft.com/en-us/typography/opentype/spec/loca), offsets into the glyph data
@@ -136,6 +138,24 @@ strike containing the glyph. To choose a size, inspect `font.CblcTable.Strikes` 
 zero-based index to `TryGetBitmap(glyphId, strikeIndex, out var bitmap)`.
 Formats 17, 18 and 19 return the original PNG bytes. Other supported formats expose packed
 pixels or component records. The example looks up one Unicode code point at a time.
+
+## Reading Wingdings thresholds and signatures
+
+```csharp
+var path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Fonts), "wingding.ttf");
+var font = TrueTypeFont.FromFile(path);
+var thresholds = font.LtshTable?.YPixels;
+var records = font.DsigTable?.SignatureRecords;
+```
+
+Index `thresholds` by glyph ID to find the minimum vertical pixels per em at which
+the advance width can be assumed to scale linearly. Check the index against the
+LTSH count, which can differ from the glyph count in some fonts.
+
+For a format 1 record, `Signature` contains the PKCS#7 packet and `Block` includes
+the block header. The parser does not verify signatures. When reading a collection,
+`CollectionDsigTable` holds the shared collection signature separately from each
+font's `DsigTable`.
 
 ## Reading justification and hinting data
 
