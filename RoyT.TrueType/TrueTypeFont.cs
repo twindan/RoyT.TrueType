@@ -51,7 +51,7 @@ namespace RoyT.TrueType
 
             var header = TtcHeader.Parse(reader);
             var collectionSignature = header.DsigTag == 0x44534947
-                ? DsigTable.FromReader(reader, new TableRecordEntry(TrueTypeTableNames.dsig, 0, header.DsigOffset, header.DsigLength))
+                ? DsigTable.FromReader(reader, new TableRecordEntry(TrueTypeTableNames.DSIG, 0, header.DsigOffset, header.DsigLength))
                 : null;
 
             List<TrueTypeFont> fonts = new();
@@ -84,7 +84,7 @@ namespace RoyT.TrueType
                 });
             }
 
-            var cblc = Read(TrueTypeTableNames.cblc, CblcTable.FromReader);
+            var cblc = Read(TrueTypeTableNames.CBLC, CblcTable.FromReader);
             var fvar = Read(TrueTypeTableNames.fvar, FvarTable.FromReader);
             var head = Read(TrueTypeTableNames.head, HeadTable.FromReader);
             var maxp = Read(TrueTypeTableNames.maxp, MaxpTable.FromReader);
@@ -96,45 +96,45 @@ namespace RoyT.TrueType
             return new TrueTypeFont(source, offsetTable, entries)
             {
                 CmapTable = ReadBounded(TrueTypeTableNames.cmap, CmapTable.FromReader),
-                ColrTable = Read(TrueTypeTableNames.colr, ColrTable.FromReader),
-                CpalTable = Read(TrueTypeTableNames.cpal, CpalTable.FromReader),
+                ColrTable = Read(TrueTypeTableNames.COLR, ColrTable.FromReader),
+                CpalTable = Read(TrueTypeTableNames.CPAL, CpalTable.FromReader),
                 NameTable = ReadBounded(TrueTypeTableNames.name, NameTable.FromReader),
                 KernTable = ReadBounded(TrueTypeTableNames.kern, KernTable.FromReader),
                 HeadTable = head,
                 LocaTable = loca,
                 GlyfTable = loca == null ? null : Read(TrueTypeTableNames.glyf,
                     (r, entry) => GlyfTable.FromReader(r, entry, loca)),
-                CffTable = Read(TrueTypeTableNames.cff,
+                CffTable = Read(TrueTypeTableNames.CFF,
                     (r, entry) => CffTable.FromReader(r, entry, maxp?.NumGlyphs)),
                 MaxpTable = maxp,
-                Os2Table = Read(TrueTypeTableNames.os2, Os2Table.FromReader),
+                Os2Table = Read(TrueTypeTableNames.OS2, Os2Table.FromReader),
                 CblcTable = cblc,
-                CbdtTable = cblc == null ? null : Read(TrueTypeTableNames.cbdt,
+                CbdtTable = cblc == null ? null : Read(TrueTypeTableNames.CBDT,
                     (r, entry) => CbdtTable.FromReader(r, entry, cblc)),
                 FvarTable = fvar,
                 AvarTable = Read(TrueTypeTableNames.avar, AvarTable.FromReader),
                 CvarTable = fvar == null ? null : Read(TrueTypeTableNames.cvar,
                     (r, entry) => CvarTable.FromReader(r, entry, fvar.Axes.Count)),
                 GvarTable = Read(TrueTypeTableNames.gvar, GvarTable.FromReader),
-                StatTable = Read(TrueTypeTableNames.stat, StatTable.FromReader),
-                SvgTable = Read(TrueTypeTableNames.svg, SvgTable.FromReader),
-                BaseTable = Read(TrueTypeTableNames.baseTable, BaseTable.FromReader),
-                GdefTable = Read(TrueTypeTableNames.gdef, GdefTable.FromReader),
-                JstfTable = Read(TrueTypeTableNames.jstf, JstfTable.FromReader),
+                StatTable = Read(TrueTypeTableNames.STAT, StatTable.FromReader),
+                SvgTable = Read(TrueTypeTableNames.SVG, SvgTable.FromReader),
+                BaseTable = Read(TrueTypeTableNames.BASE, BaseTable.FromReader),
+                GdefTable = Read(TrueTypeTableNames.GDEF, GdefTable.FromReader),
+                JstfTable = Read(TrueTypeTableNames.JSTF, JstfTable.FromReader),
                 CvtTable = Read(TrueTypeTableNames.cvt, CvtTable.FromReader),
                 FpgmTable = Read(TrueTypeTableNames.fpgm, FpgmTable.FromReader),
-                MergTable = Read(TrueTypeTableNames.merg, MergTable.FromReader),
+                MergTable = Read(TrueTypeTableNames.MERG, MergTable.FromReader),
                 MetaTable = Read(TrueTypeTableNames.meta, MetaTable.FromReader),
                 PrepTable = Read(TrueTypeTableNames.prep, PrepTable.FromReader),
-                VdmxTable = Read(TrueTypeTableNames.vdmx, VdmxTable.FromReader),
-                DsigTable = Read(TrueTypeTableNames.dsig, DsigTable.FromReader),
+                VdmxTable = Read(TrueTypeTableNames.VDMX, VdmxTable.FromReader),
+                DsigTable = Read(TrueTypeTableNames.DSIG, DsigTable.FromReader),
                 CollectionDsigTable = collectionSignature,
-                LtshTable = Read(TrueTypeTableNames.ltsh, LtshTable.FromReader),
-                GposTable = Read(TrueTypeTableNames.gpos, GposTable.FromReader),
-                GsubTable = Read(TrueTypeTableNames.gsub, GsubTable.FromReader),
+                LtshTable = Read(TrueTypeTableNames.LTSH, LtshTable.FromReader),
+                GposTable = Read(TrueTypeTableNames.GPOS, GposTable.FromReader),
+                GsubTable = Read(TrueTypeTableNames.GSUB, GsubTable.FromReader),
                 PostTable = Read(TrueTypeTableNames.post, PostTable.FromReader),
-                MvarTable = Read(TrueTypeTableNames.mvar, MvarTable.FromReader),
-                VvarTable = Read(TrueTypeTableNames.vvar, VvarTable.FromReader),
+                MvarTable = Read(TrueTypeTableNames.MVAR, MvarTable.FromReader),
+                VvarTable = Read(TrueTypeTableNames.VVAR, VvarTable.FromReader),
                 HheaTable = hhea,
                 HmtxTable = hhea == null || maxp == null ? null : Read(TrueTypeTableNames.hmtx,
                     (r, entry) => HmtxTable.FromReader(r, entry, hhea.NumberOfHMetrics, maxp.NumGlyphs)),

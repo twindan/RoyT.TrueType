@@ -3,138 +3,209 @@
     public static class TrueTypeTableNames
     {
         /// <summary>
-        /// Character to Glyph Index Mapping Table
+        /// All four-character table tags supported by the font reader.
+        /// </summary>
+        public static readonly string[] AllSupportedTables =
+        {
+            cmap, COLR, CPAL, CBDT, CBLC, fvar, avar, cvar,
+            gvar, STAT, SVG, GSUB, BASE, GDEF, GPOS, loca,
+            glyf, CFF, JSTF, cvt, fpgm, MERG, meta, prep,
+            VDMX, DSIG, LTSH, post, MVAR, VVAR, kern, maxp,
+            head, name, OS2, hhea, hmtx, vhea, vmtx
+        };
+
+        /// <summary>
+        /// <see href="https://learn.microsoft.com/en-us/typography/opentype/spec/cmap">Character to Glyph Index Mapping Table</see>
         /// </summary>
         public const string cmap = "cmap";
 
         /// <summary>
-        /// Color Table
+        /// <see href="https://learn.microsoft.com/en-us/typography/opentype/spec/colr">Color Table</see>
         /// </summary>
-        public const string colr = "COLR";
+        public const string COLR = "COLR";
 
         /// <summary>
-        /// Color Palette Table
+        /// <see href="https://learn.microsoft.com/en-us/typography/opentype/spec/cpal">Color Palette Table</see>
         /// </summary>
-        public const string cpal = "CPAL";
+        public const string CPAL = "CPAL";
 
         /// <summary>
-        /// Color Bitmap Data Table
+        /// <see href="https://learn.microsoft.com/en-us/typography/opentype/spec/cbdt">Color Bitmap Data Table</see>
         /// </summary>
-        public const string cbdt = "CBDT";
+        public const string CBDT = "CBDT";
 
         /// <summary>
-        /// Color Bitmap Location Table
+        /// <see href="https://learn.microsoft.com/en-us/typography/opentype/spec/cblc">Color Bitmap Location Table</see>
         /// </summary>
-        public const string cblc = "CBLC";
+        public const string CBLC = "CBLC";
 
         /// <summary>
-        /// Font Variations Table
+        /// <see href="https://learn.microsoft.com/en-us/typography/opentype/spec/fvar">Font Variations Table</see>
         /// </summary>
         public const string fvar = "fvar";
 
         /// <summary>
-        /// Axis Variations Table
+        /// <see href="https://learn.microsoft.com/en-us/typography/opentype/spec/avar">Axis Variations Table</see>
         /// </summary>
         public const string avar = "avar";
 
         /// <summary>
-        /// CVT Variations Table
+        /// <see href="https://learn.microsoft.com/en-us/typography/opentype/spec/cvar">CVT Variations Table</see>
         /// </summary>
         public const string cvar = "cvar";
 
         /// <summary>
-        /// Glyph Variations Table
+        /// <see href="https://learn.microsoft.com/en-us/typography/opentype/spec/gvar">Glyph Variations Table</see>
         /// </summary>
         public const string gvar = "gvar";
 
         /// <summary>
-        /// Style Attributes Table
+        /// <see href="https://learn.microsoft.com/en-us/typography/opentype/spec/stat">Style Attributes Table</see>
         /// </summary>
-        public const string stat = "STAT";
+        public const string STAT = "STAT";
 
         /// <summary>
-        /// Scalable Vector Graphics Table
+        /// <see href="https://learn.microsoft.com/en-us/typography/opentype/spec/svg">The SVG (Scalable Vector Graphics) Table</see>
         /// </summary>
-        public const string svg = "SVG ";
+        public const string SVG = "SVG ";
 
         /// <summary>
-        /// Glyph Substitution Table
+        /// <see href="https://learn.microsoft.com/en-us/typography/opentype/spec/gsub">Glyph Substitution Table</see>
         /// </summary>
-        public const string gsub = "GSUB";
+        public const string GSUB = "GSUB";
 
-        public const string baseTable = "BASE";
-        public const string gdef = "GDEF";
-        public const string gpos = "GPOS";
+        /// <summary>
+        /// <see href="https://learn.microsoft.com/en-us/typography/opentype/spec/base">Baseline Table</see>
+        /// </summary>
+        public const string BASE = "BASE";
+
+        /// <summary>
+        /// <see href="https://learn.microsoft.com/en-us/typography/opentype/spec/gdef">Glyph Definition Table</see>
+        /// </summary>
+        public const string GDEF = "GDEF";
+
+        /// <summary>
+        /// <see href="https://learn.microsoft.com/en-us/typography/opentype/spec/gpos">Glyph Positioning Table</see>
+        /// </summary>
+        public const string GPOS = "GPOS";
+
+        /// <summary>
+        /// <see href="https://learn.microsoft.com/en-us/typography/opentype/spec/loca">Index to Location</see>
+        /// </summary>
         public const string loca = "loca";
-        public const string glyf = "glyf";
-        public const string cff = "CFF ";
-        public const string jstf = "JSTF";
-        public const string cvt = "cvt ";
-        public const string fpgm = "fpgm";
-        public const string merg = "MERG";
-        public const string meta = "meta";
-        public const string prep = "prep";
-        public const string vdmx = "VDMX";
-        public const string dsig = "DSIG";
-        public const string ltsh = "LTSH";
 
         /// <summary>
-        /// PostScript Table
+        /// <see href="https://learn.microsoft.com/en-us/typography/opentype/spec/glyf">Glyph Data</see>
+        /// </summary>
+        public const string glyf = "glyf";
+
+        /// <summary>
+        /// <see href="https://learn.microsoft.com/en-us/typography/opentype/spec/cff">Compact Font Format (Version 1)</see>
+        /// </summary>
+        public const string CFF = "CFF ";
+
+        /// <summary>
+        /// <see href="https://learn.microsoft.com/en-us/typography/opentype/spec/jstf">Justification Table</see>
+        /// </summary>
+        public const string JSTF = "JSTF";
+
+        /// <summary>
+        /// <see href="https://learn.microsoft.com/en-us/typography/opentype/spec/cvt">Control Value Table</see>
+        /// </summary>
+        public const string cvt = "cvt ";
+
+        /// <summary>
+        /// <see href="https://learn.microsoft.com/en-us/typography/opentype/spec/fpgm">Font Program</see>
+        /// </summary>
+        public const string fpgm = "fpgm";
+
+        /// <summary>
+        /// <see href="https://learn.microsoft.com/en-us/typography/opentype/spec/merg">Merge Table</see>
+        /// </summary>
+        public const string MERG = "MERG";
+
+        /// <summary>
+        /// <see href="https://learn.microsoft.com/en-us/typography/opentype/spec/meta">Metadata Table</see>
+        /// </summary>
+        public const string meta = "meta";
+
+        /// <summary>
+        /// <see href="https://learn.microsoft.com/en-us/typography/opentype/spec/prep">Control Value Program</see>
+        /// </summary>
+        public const string prep = "prep";
+
+        /// <summary>
+        /// <see href="https://learn.microsoft.com/en-us/typography/opentype/spec/vdmx">Vertical Device Metrics</see>
+        /// </summary>
+        public const string VDMX = "VDMX";
+
+        /// <summary>
+        /// <see href="https://learn.microsoft.com/en-us/typography/opentype/spec/dsig">Digital Signature Table</see>
+        /// </summary>
+        public const string DSIG = "DSIG";
+
+        /// <summary>
+        /// <see href="https://learn.microsoft.com/en-us/typography/opentype/spec/ltsh">Linear Threshold</see>
+        /// </summary>
+        public const string LTSH = "LTSH";
+
+        /// <summary>
+        /// <see href="https://learn.microsoft.com/en-us/typography/opentype/spec/post">PostScript Table</see>
         /// </summary>
         public const string post = "post";
 
         /// <summary>
-        /// Metrics Variations Table
+        /// <see href="https://learn.microsoft.com/en-us/typography/opentype/spec/mvar">Metrics Variations Table</see>
         /// </summary>
-        public const string mvar = "MVAR";
+        public const string MVAR = "MVAR";
 
         /// <summary>
-        /// Vertical Metrics Variations Table
+        /// <see href="https://learn.microsoft.com/en-us/typography/opentype/spec/vvar">Vertical Metrics Variations Table</see>
         /// </summary>
-        public const string vvar = "VVAR";
+        public const string VVAR = "VVAR";
 
         /// <summary>
-        /// Kerning Table
+        /// <see href="https://learn.microsoft.com/en-us/typography/opentype/spec/kern">Kerning</see>
         /// </summary>
         public const string kern = "kern";
-        
+
         /// <summary>
-        /// Maximum Profile Table
+        /// <see href="https://learn.microsoft.com/en-us/typography/opentype/spec/maxp">Maximum Profile</see>
         /// </summary>
         public const string maxp = "maxp";
 
         /// <summary>
-        /// Font Header Table
+        /// <see href="https://learn.microsoft.com/en-us/typography/opentype/spec/head">Font Header Table</see>
         /// </summary>
         public const string head = "head";
 
         /// <summary>
-        /// Naming Table
+        /// <see href="https://learn.microsoft.com/en-us/typography/opentype/spec/name">Naming Table</see>
         /// </summary>
         public const string name = "name";
 
         /// <summary>
-        /// OS/2 and Windows Metrics Table
+        /// <see href="https://learn.microsoft.com/en-us/typography/opentype/spec/os2">OS/2 and Windows Metrics Table</see>
         /// </summary>
-        public const string os2 = "OS/2";
+        public const string OS2 = "OS/2";
 
         /// <summary>
-        /// Horizontal Header Table
+        /// <see href="https://learn.microsoft.com/en-us/typography/opentype/spec/hhea">Horizontal Header Table</see>
         /// </summary>
         public const string hhea = "hhea";
 
         /// <summary>
-        /// Horizontal Metrics Table
+        /// <see href="https://learn.microsoft.com/en-us/typography/opentype/spec/hmtx">Horizontal Metrics Table</see>
         /// </summary>
         public const string hmtx = "hmtx";
 
         /// <summary>
-        /// Vertical Header Table
+        /// <see href="https://learn.microsoft.com/en-us/typography/opentype/spec/vhea">Vertical Header Table</see>
         /// </summary>
         public const string vhea = "vhea";
 
         /// <summary>
-        /// Vertical Metrics Table
+        /// <see href="https://learn.microsoft.com/en-us/typography/opentype/spec/vmtx">Vertical Metrics Table</see>
         /// </summary>
         public const string vmtx = "vmtx";
     }
