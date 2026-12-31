@@ -66,6 +66,10 @@
         public const string gdef = "GDEF";
         public const string gpos = "GPOS";
         public const string loca = "loca";
+        public const string jstf = "JSTF";
+        public const string cvt = "cvt ";
+        public const string fpgm = "fpgm";
+        public const string vdmx = "VDMX";
 
         /// <summary>
         /// PostScript Table

@@ -20,17 +20,22 @@ namespace RoyT.TrueType.Tables.Layout
             {
                 MajorVersion = 1, MinorVersion = minor,
                 Scripts = lists.Scripts, Features = lists.Features, FeatureVariations = lists.Variations,
-                Lookups = ReadArray(lists.Lookups + 2, lookupCount, 2, p =>
-                {
-                    int start = Offset(lists.Lookups, p);
-                    var type = U16(start);
-                    var flags = U16(start + 2);
-                    int count = U16(start + 4);
-                    return new PositioningLookup(type, flags,
-                        (flags & 0x10) == 0 ? null : U16(start + 6 + count * 2),
-                        ReadArray(start + 6, count, 2, q => ReadPosition(type, Offset(start, q))));
-                }),
+                Lookups = ReadPositioningLookups(lists.Lookups),
             };
+        }
+
+        private PositioningLookup[] ReadPositioningLookups(int list)
+        {
+            return ReadArray(list + 2, U16(list), 2, p =>
+            {
+                int start = Offset(list, p);
+                var type = U16(start);
+                var flags = U16(start + 2);
+                int count = U16(start + 4);
+                return new PositioningLookup(type, flags,
+                    (flags & 0x10) == 0 ? null : U16(start + 6 + count * 2),
+                    ReadArray(start + 6, count, 2, q => ReadPosition(type, Offset(start, q))));
+            });
         }
 
         private readonly Dictionary<(ushort, int), PositioningSubtable> positions = new();

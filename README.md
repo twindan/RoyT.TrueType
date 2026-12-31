@@ -32,6 +32,10 @@ To learn more about the TrueType font format and terminology used here see the [
     - [GVAR](https://learn.microsoft.com/en-us/typography/opentype/spec/gvar), glyph point variations
     - [GSUB](https://learn.microsoft.com/en-us/typography/opentype/spec/gsub), glyph substitution rules for scripts, languages and features
     - [GDEF](https://learn.microsoft.com/en-us/typography/opentype/spec/gdef), glyph classes, attachment points, ligature carets and mark sets
+    - [JSTF](https://learn.microsoft.com/en-us/typography/opentype/spec/jstf), justification priorities and extender glyphs
+    - [cvt](https://learn.microsoft.com/en-us/typography/opentype/spec/cvt), signed control values for hinting
+    - [fpgm](https://learn.microsoft.com/en-us/typography/opentype/spec/fpgm), TrueType font program bytecode
+    - [VDMX](https://learn.microsoft.com/en-us/typography/opentype/spec/vdmx), vertical device metrics by aspect ratio and pixel height
     - [GPOS](https://learn.microsoft.com/en-us/typography/opentype/spec/gpos), glyph positioning, kerning pairs and mark anchors
     - [BASE](https://learn.microsoft.com/en-us/typography/opentype/spec/base), horizontal and vertical baselines and script extents
     - [loca](https://learn.microsoft.com/en-us/typography/opentype/spec/loca), offsets into the glyph data
@@ -132,6 +136,26 @@ strike containing the glyph. To choose a size, inspect `font.CblcTable.Strikes` 
 zero-based index to `TryGetBitmap(glyphId, strikeIndex, out var bitmap)`.
 Formats 17, 18 and 19 return the original PNG bytes. Other supported formats expose packed
 pixels or component records. The example looks up one Unicode code point at a time.
+
+## Reading justification and hinting data
+
+```csharp
+var path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Fonts), "arial.ttf");
+var font = TrueTypeFont.FromFile(path);
+var arabic = font.JstfTable?.Scripts.FirstOrDefault(s => s.ScriptTag == "arab");
+var extenders = arabic?.ExtenderGlyphs;
+var controlValues = font.CvtTable?.Values;
+var instructions = font.FpgmTable?.Instructions;
+var metrics = font.VdmxTable?.GetGroup(96, 96)?.GetMetrics(12);
+```
+
+JSTF priorities list GSUB and GPOS lookup indices to enable or disable during shrinkage
+and extension. Each priority can also contain its own maximum positioning adjustments.
+The library exposes the font program bytes without executing them.
+
+`GetGroup` selects the first matching device aspect ratio. `GetMetrics` returns the
+vertical limits in pixels for an exact pixels-per-em height, or `null` if the group
+has no record for that height.
 
 ## Inspecting glyph layout
 

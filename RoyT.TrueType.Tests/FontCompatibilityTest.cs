@@ -39,6 +39,10 @@ namespace RoyT.TrueType.Tests
             Assert.Null(font.GposTable);
             Assert.Null(font.BaseTable);
             Assert.Null(font.LocaTable);
+            Assert.Null(font.JstfTable);
+            Assert.Null(font.CvtTable);
+            Assert.Null(font.FpgmTable);
+            Assert.Null(font.VdmxTable);
             Assert.Null(font.PostTable);
             Assert.Null(font.MvarTable);
             Assert.Null(font.HheaTable);

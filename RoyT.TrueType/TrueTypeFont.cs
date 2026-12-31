@@ -14,6 +14,8 @@ using RoyT.TrueType.Tables.Fvar;
 using RoyT.TrueType.Tables.Gsub;
 using RoyT.TrueType.Tables.Gvar;
 using RoyT.TrueType.Tables.Hmtx;
+using RoyT.TrueType.Tables.Jstf;
+using RoyT.TrueType.Tables.Vdmx;
 using RoyT.TrueType.Tables.Kern;
 using RoyT.TrueType.Tables.Mvar;
 using RoyT.TrueType.Tables.Name;
@@ -102,6 +104,10 @@ namespace RoyT.TrueType
                 SvgTable = Read(TrueTypeTableNames.svg, SvgTable.FromReader),
                 BaseTable = Read(TrueTypeTableNames.baseTable, BaseTable.FromReader),
                 GdefTable = Read(TrueTypeTableNames.gdef, GdefTable.FromReader),
+                JstfTable = Read(TrueTypeTableNames.jstf, JstfTable.FromReader),
+                CvtTable = Read(TrueTypeTableNames.cvt, CvtTable.FromReader),
+                FpgmTable = Read(TrueTypeTableNames.fpgm, FpgmTable.FromReader),
+                VdmxTable = Read(TrueTypeTableNames.vdmx, VdmxTable.FromReader),
                 GposTable = Read(TrueTypeTableNames.gpos, GposTable.FromReader),
                 GsubTable = Read(TrueTypeTableNames.gsub, GsubTable.FromReader),
                 PostTable = Read(TrueTypeTableNames.post, PostTable.FromReader),
@@ -255,6 +261,18 @@ namespace RoyT.TrueType
 
         /// <summary>Glyph offsets relative to the glyf table.</summary>
         public LocaTable? LocaTable { get; init; }
+
+        /// <summary>Script and language-specific justification rules.</summary>
+        public JstfTable? JstfTable { get; init; }
+
+        /// <summary>Control values for TrueType hinting.</summary>
+        public CvtTable? CvtTable { get; init; }
+
+        /// <summary>TrueType font program bytecode.</summary>
+        public FpgmTable? FpgmTable { get; init; }
+
+        /// <summary>Vertical device metrics by aspect ratio and pixel height.</summary>
+        public VdmxTable? VdmxTable { get; init; }
 
         /// <summary>
         /// PostScript metrics and glyph names indexed by glyph ID.
