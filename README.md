@@ -41,6 +41,11 @@ To learn more about the TrueType font format and terminology used here see the [
     - [VDMX](https://learn.microsoft.com/en-us/typography/opentype/spec/vdmx), vertical device metrics by aspect ratio and pixel height
     - [DSIG](https://learn.microsoft.com/en-us/typography/opentype/spec/dsig), digital signature records and PKCS#7 packets
     - [LTSH](https://learn.microsoft.com/en-us/typography/opentype/spec/ltsh), linear advance width thresholds by glyph ID
+    - [gasp](https://learn.microsoft.com/en-us/typography/opentype/spec/gasp), grid-fitting and smoothing flags by pixel size
+    - [hdmx](https://learn.microsoft.com/en-us/typography/opentype/spec/hdmx), per-glyph device widths by pixel size
+    - [PCLT](https://learn.microsoft.com/en-us/typography/opentype/spec/pclt), PCL 5 printer font information
+    - [MATH](https://learn.microsoft.com/en-us/typography/opentype/spec/math), mathematical layout constants, glyph adjustments and stretchable variants
+    - [VORG](https://learn.microsoft.com/en-us/typography/opentype/spec/vorg), default and per-glyph vertical origins
     - [GPOS](https://learn.microsoft.com/en-us/typography/opentype/spec/gpos), glyph positioning, kerning pairs and mark anchors
     - [BASE](https://learn.microsoft.com/en-us/typography/opentype/spec/base), horizontal and vertical baselines and script extents
     - [loca](https://learn.microsoft.com/en-us/typography/opentype/spec/loca), offsets into the glyph data
@@ -50,6 +55,7 @@ To learn more about the TrueType font format and terminology used here see the [
     - [SVG](https://learn.microsoft.com/en-us/typography/opentype/spec/svg), plain and gzip-compressed SVG glyph documents
     - [POST](https://learn.microsoft.com/en-us/typography/opentype/spec/post), PostScript metrics and glyph names
     - [MVAR](https://learn.microsoft.com/en-us/typography/opentype/spec/mvar), variations of font-wide metrics
+    - [HVAR](https://learn.microsoft.com/en-us/typography/opentype/spec/hvar), variations of per-glyph horizontal metrics
     - [VVAR](https://learn.microsoft.com/en-us/typography/opentype/spec/vvar), variations of per-glyph vertical metrics
     - [KERN](https://learn.microsoft.com/en-us/typography/opentype/spec/kern), inter character spacing (kerning)
     - [NAME](https://learn.microsoft.com/en-us/typography/opentype/spec/name), multilingual strings for font names, styles, ...
@@ -72,7 +78,30 @@ Each parsed table property on `TrueTypeFont` is nullable. A missing table return
 including `cmap`, `name`, `head` and `maxp`. Check `TableRecordEntries` for the raw directory.
 If a companion table is missing, the dependent property also returns `null`. `hmtx` needs
 `hhea` and `maxp`, `vmtx` needs `vhea` and `maxp`, `CBDT` needs `CBLC`, `loca` needs
-`head` and `maxp`, `glyf` needs `loca`, and `cvar` needs `fvar`.
+`head` and `maxp`, `glyf` needs `loca`, `hdmx` needs `maxp`, and `cvar` needs `fvar`.
+Some older fonts have unsupported PCLT versions or device records too short for
+the glyph count in `maxp`. The affected property is null in those cases.
+
+## Reading device metrics and mathematical layout
+
+```csharp
+var behavior = font.GaspTable?.GetBehavior(16);
+var pixelWidth = font.HdmxTable?.GetRecord(16)?.Widths[glyphId];
+var printerTypeface = font.PcltTable?.Typeface;
+var originY = font.VorgTable?.GetVertOriginY(glyphId);
+
+if (font.MathTable is { } math)
+{
+    var axisHeight = math.Constants.AxisHeight.Value;
+    var italicCorrection = math.GlyphInfo.ItalicsCorrectionInfo?.GetByGlyph(glyphId);
+    var construction = math.Variants.Vertical.GetByGlyph(glyphId);
+    var parts = construction?.Assembly?.Parts;
+}
+```
+
+`GetBehavior` uses inclusive range limits. `GetRecord` requires an exact pixel
+size. `GetVertOriginY` falls back to the font's default origin when no override
+exists. MATH values expose device adjustments separately from design-unit values.
 
 ## Reading glyph data
 
@@ -291,7 +320,7 @@ glyphs. Look for the element whose ID is `glyph` followed by the decimal glyph I
 
 ## Reading metric variations
 
-MVAR and VVAR return unrounded adjustments in font units. Add the adjustment to the base metric.
+MVAR, HVAR and VVAR return unrounded adjustments in font units. Add the adjustment to the base metric.
 Pass user values to `NormalizeCoordinates` in `font.FvarTable.Axes` order. It clamps values to the
 supported ranges, normalizes around the axis defaults and applies any `avar` mappings.
 For the Google Sans test font, the axes are optical size, weight and grade.
@@ -300,6 +329,12 @@ For the Google Sans test font, the axes are optical size, weight and grade.
 var coordinates = font.NormalizeCoordinates(new[] { 17f, 400f, 0f });
 var xHeightDelta = font.MvarTable?.GetDelta("xhgt", coordinates) ?? 0f;
 
+if (font.HvarTable is { } horizontal)
+{
+    var index = horizontal.GetAdvanceWidthIndex(glyphId);
+    var advanceWidthDelta = horizontal.ItemVariationStore.GetDelta(index, coordinates);
+}
+
 if (font.VvarTable is { } vertical)
 {
     var index = vertical.GetAdvanceHeightIndex(glyphId);
@@ -307,7 +342,9 @@ if (font.VvarTable is { } vertical)
 }
 ```
 
-Missing metrics return zero. For top and bottom side bearings or vertical origins, use
+Missing metrics return zero. For left and right side bearings, use
+`LsbMapping.GetIndex(glyphId)` or `RsbMapping.GetIndex(glyphId)` on the horizontal table.
+For top and bottom side bearings or vertical origins, use
 `TsbMapping.GetIndex(glyphId)`, `BsbMapping.GetIndex(glyphId)` or `VOrgMapping.GetIndex(glyphId)` on the vertical table.
 
 ## Reading glyph and control value variations

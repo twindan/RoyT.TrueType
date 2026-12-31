@@ -19,6 +19,8 @@ using RoyT.TrueType.Tables.Fvar;
 using RoyT.TrueType.Tables.Gsub;
 using RoyT.TrueType.Tables.Gvar;
 using RoyT.TrueType.Tables.Hmtx;
+using RoyT.TrueType.Tables.Hvar;
+using RoyT.TrueType.Tables.Mathematics;
 using RoyT.TrueType.Tables.Jstf;
 using RoyT.TrueType.Tables.Vdmx;
 using RoyT.TrueType.Tables.Kern;
@@ -130,6 +132,13 @@ namespace RoyT.TrueType
                 DsigTable = Read(TrueTypeTableNames.DSIG, DsigTable.FromReader),
                 CollectionDsigTable = collectionSignature,
                 LtshTable = Read(TrueTypeTableNames.LTSH, LtshTable.FromReader),
+                GaspTable = Read(TrueTypeTableNames.gasp, GaspTable.FromReader),
+                HdmxTable = maxp == null ? null : Read(TrueTypeTableNames.hdmx,
+                    (r, entry) => HdmxTable.FromReader(r, entry, maxp.NumGlyphs)),
+                HvarTable = Read(TrueTypeTableNames.HVAR, HvarTable.FromReader),
+                MathTable = Read(TrueTypeTableNames.MATH, MathTable.FromReader),
+                PcltTable = Read(TrueTypeTableNames.PCLT, PcltTable.FromReader),
+                VorgTable = Read(TrueTypeTableNames.VORG, VorgTable.FromReader),
                 GposTable = Read(TrueTypeTableNames.GPOS, GposTable.FromReader),
                 GsubTable = Read(TrueTypeTableNames.GSUB, GsubTable.FromReader),
                 PostTable = Read(TrueTypeTableNames.post, PostTable.FromReader),
@@ -319,6 +328,24 @@ namespace RoyT.TrueType
 
         /// <summary>Linear advance width thresholds in pixels per em, indexed by glyph ID.</summary>
         public LtshTable? LtshTable { get; init; }
+
+        /// <summary>Grid-fitting and smoothing behavior by pixel size.</summary>
+        public GaspTable? GaspTable { get; init; }
+
+        /// <summary>Horizontal device widths by pixel size and glyph ID.</summary>
+        public HdmxTable? HdmxTable { get; init; }
+
+        /// <summary>Variations of horizontal advances and side bearings.</summary>
+        public HvarTable? HvarTable { get; init; }
+
+        /// <summary>Mathematical typesetting constants, glyph adjustments and variants.</summary>
+        public MathTable? MathTable { get; init; }
+
+        /// <summary>PCL 5 printer font information.</summary>
+        public PcltTable? PcltTable { get; init; }
+
+        /// <summary>Default and per-glyph vertical origins.</summary>
+        public VorgTable? VorgTable { get; init; }
 
         /// <summary>
         /// PostScript metrics and glyph names indexed by glyph ID.

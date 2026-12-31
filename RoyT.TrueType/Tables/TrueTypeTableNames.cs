@@ -8,9 +8,9 @@
         public static readonly string[] AllSupportedTables =
         [
             avar, BASE, CBDT, CBLC, CFF, cmap, COLR, CPAL, cvar, cvt,  
-            DSIG, fpgm, fvar, GDEF, glyf, GPOS, GSUB, gvar, head, 
-            hhea, hmtx, JSTF, kern, loca, LTSH, maxp, MERG, meta,  
-            MVAR, name, OS2, post, prep, STAT, SVG, VDMX, vhea, vmtx,
+            DSIG, fpgm, fvar, gasp, GDEF, glyf, GPOS, GSUB, gvar, hdmx, head,
+            hhea, hmtx, HVAR, JSTF, kern, loca, LTSH, MATH, maxp, MERG, meta,
+            MVAR, name, OS2, PCLT, post, prep, STAT, SVG, VDMX, vhea, vmtx, VORG,
             VVAR
         ];
         
@@ -19,12 +19,6 @@
         //  EBDT: https://learn.microsoft.com/en-us/typography/opentype/spec/ebdt
         //  EBLC: https://learn.microsoft.com/en-us/typography/opentype/spec/eblc
         //  EBSC: https://learn.microsoft.com/en-us/typography/opentype/spec/ebsc
-        //  HVAR: https://learn.microsoft.com/en-us/typography/opentype/spec/hvar
-        //  MATH: https://learn.microsoft.com/en-us/typography/opentype/spec/math
-        //  PCLT: https://learn.microsoft.com/en-us/typography/opentype/spec/pclt
-        //  VORG: https://learn.microsoft.com/en-us/typography/opentype/spec/vorg
-        //  gasp: https://learn.microsoft.com/en-us/typography/opentype/spec/gasp
-        //  hdmx: https://learn.microsoft.com/en-us/typography/opentype/spec/hdmx
         //  sbix: https://learn.microsoft.com/en-us/typography/opentype/spec/sbix
 
         /// <summary>
@@ -93,6 +87,11 @@
         public const string fvar = "fvar";
 
         /// <summary>
+        /// <see href="https://learn.microsoft.com/en-us/typography/opentype/spec/gasp">Grid-fitting and Scan-conversion Procedure Table</see>
+        /// </summary>
+        public const string gasp = "gasp";
+
+        /// <summary>
         /// <see href="https://learn.microsoft.com/en-us/typography/opentype/spec/gdef">Glyph Definition Table</see>
         /// </summary>
         public const string GDEF = "GDEF";
@@ -118,6 +117,11 @@
         public const string gvar = "gvar";
 
         /// <summary>
+        /// <see href="https://learn.microsoft.com/en-us/typography/opentype/spec/hdmx">Horizontal Device Metrics</see>
+        /// </summary>
+        public const string hdmx = "hdmx";
+
+        /// <summary>
         /// <see href="https://learn.microsoft.com/en-us/typography/opentype/spec/head">Font Header Table</see>
         /// </summary>
         public const string head = "head";
@@ -131,6 +135,11 @@
         /// <see href="https://learn.microsoft.com/en-us/typography/opentype/spec/hmtx">Horizontal Metrics Table</see>
         /// </summary>
         public const string hmtx = "hmtx";
+
+        /// <summary>
+        /// <see href="https://learn.microsoft.com/en-us/typography/opentype/spec/hvar">Horizontal Metrics Variations Table</see>
+        /// </summary>
+        public const string HVAR = "HVAR";
         
         /// <summary>
         /// <see href="https://learn.microsoft.com/en-us/typography/opentype/spec/jstf">Justification Table</see>
@@ -151,6 +160,11 @@
         /// <see href="https://learn.microsoft.com/en-us/typography/opentype/spec/ltsh">Linear Threshold</see>
         /// </summary>
         public const string LTSH = "LTSH";
+
+        /// <summary>
+        /// <see href="https://learn.microsoft.com/en-us/typography/opentype/spec/math">Mathematical Typesetting Table</see>
+        /// </summary>
+        public const string MATH = "MATH";
 
         /// <summary>
         /// <see href="https://learn.microsoft.com/en-us/typography/opentype/spec/maxp">Maximum Profile</see>
@@ -181,6 +195,11 @@
         /// <see href="https://learn.microsoft.com/en-us/typography/opentype/spec/os2">OS/2 and Windows Metrics Table</see>
         /// </summary>
         public const string OS2 = "OS/2";
+
+        /// <summary>
+        /// <see href="https://learn.microsoft.com/en-us/typography/opentype/spec/pclt">PCL 5 Table</see>
+        /// </summary>
+        public const string PCLT = "PCLT";
 
         /// <summary>
         /// <see href="https://learn.microsoft.com/en-us/typography/opentype/spec/post">PostScript Table</see>
@@ -216,6 +235,11 @@
         /// <see href="https://learn.microsoft.com/en-us/typography/opentype/spec/vmtx">Vertical Metrics Table</see>
         /// </summary>
         public const string vmtx = "vmtx";
+
+        /// <summary>
+        /// <see href="https://learn.microsoft.com/en-us/typography/opentype/spec/vorg">Vertical Origin Table</see>
+        /// </summary>
+        public const string VORG = "VORG";
         
         /// <summary>
         /// <see href="https://learn.microsoft.com/en-us/typography/opentype/spec/vvar">Vertical Metrics Variations Table</see>

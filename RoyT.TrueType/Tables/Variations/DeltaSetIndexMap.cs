@@ -7,6 +7,16 @@ namespace RoyT.TrueType.Tables.Variations
 {
     public sealed class DeltaSetIndexMap
     {
+        internal static DeltaSetIndexMap ReadMetricMap(FontReader reader, TableRecordEntry entry, uint offset, int headerSize)
+        {
+            if (offset == 0) return Empty;
+            if (offset < headerSize || (long)offset + 4 > entry.Length)
+                throw new InvalidDataException($"Invalid {entry.Tag} mapping offset");
+
+            reader.Seek((long)entry.Offset + offset);
+            return FromReader(reader, (long)entry.Offset + entry.Length);
+        }
+
         internal static DeltaSetIndexMap FromReader(FontReader reader, long end, bool allowLongCount = false)
         {
             // COLR also permits map format 1 with a 32-bit entry count.

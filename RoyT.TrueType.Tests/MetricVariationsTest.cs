@@ -1,6 +1,7 @@
 using RoyT.TrueType.IO;
 using RoyT.TrueType.Tables;
 using RoyT.TrueType.Tables.Mvar;
+using RoyT.TrueType.Tables.Hvar;
 using RoyT.TrueType.Tables.Variations;
 using RoyT.TrueType.Tables.Vvar;
 using System;
@@ -11,6 +12,39 @@ namespace RoyT.TrueType.Tests
 {
     public class MetricVariationsTest
     {
+        [Fact]
+        public void ShouldReadGoogleSansAdvanceWidthVariation()
+        {
+            var path = Path.Combine(AppContext.BaseDirectory, "Fonts", "GoogleSans-VariableFont_GRAD,opsz,wght.ttf");
+            var font = TrueTypeFont.FromFile(path);
+            var table = font.HvarTable!;
+            var index = table.GetAdvanceWidthIndex(1);
+            Assert.Equal(new DeltaSetIndex(6, 104), index);
+            Assert.Equal(52f, table.ItemVariationStore.GetDelta(index, [0f, 1f, 0f]));
+            Assert.True(table.LsbMapping.GetIndex(1).IsNone);
+            Assert.True(table.RsbMapping.GetIndex(1).IsNone);
+            var gasp = font.GaspTable!;
+            Assert.Equal(1, gasp.Version);
+            Assert.Equal(ushort.MaxValue, Assert.Single(gasp.Ranges).RangeMaxPpem);
+            Assert.Equal(GaspBehavior.GridFit | GaspBehavior.DoGray | GaspBehavior.SymmetricGridFit |
+                GaspBehavior.SymmetricSmoothing, gasp.GetBehavior(16));
+        }
+
+        [Fact]
+        public void ShouldReadHorizontalBearingMapsAndImplicitAdvances()
+        {
+            byte[] header = [0, 1, 0, 0, 0, 0, 0, 20, 0, 0, 0, 0, 0, 0, 0, 84, 0, 0, 0, 89];
+            using var reader = CreateReader("HVAR", header, VariationStore(), [0, 0, 0, 1, 1, 0, 0, 0, 1, 2]);
+            var table = HvarTable.FromReader(reader, TableRecordEntry.FromReader(reader));
+            Assert.Equal(new DeltaSetIndex(0, 8), table.GetAdvanceWidthIndex(8));
+            Assert.Equal(new DeltaSetIndex(0, 1), table.LsbMapping.GetIndex(8));
+            Assert.Equal(new DeltaSetIndex(1, 0), table.RsbMapping.GetIndex(8));
+
+            header[11] = 19;
+            using var invalid = CreateReader("HVAR", header, VariationStore());
+            Assert.Throws<InvalidDataException>(() => HvarTable.FromReader(invalid, TableRecordEntry.FromReader(invalid)));
+        }
+
         [Fact]
         public void ShouldReadGoogleSansXHeightVariation()
         {

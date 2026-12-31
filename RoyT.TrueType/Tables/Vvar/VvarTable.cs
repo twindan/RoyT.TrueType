@@ -37,20 +37,7 @@ namespace RoyT.TrueType.Tables.Vvar
             }
 
             DeltaSetIndexMap ReadMap(uint offset)
-            {
-                if (offset == 0)
-                {
-                    return DeltaSetIndexMap.Empty;
-                }
-
-                if (offset < 24 || start + offset + 4 > end)
-                {
-                    throw new InvalidDataException("Invalid VVAR mapping offset");
-                }
-
-                reader.Seek(start + offset);
-                return DeltaSetIndexMap.FromReader(reader, end);
-            }
+                => DeltaSetIndexMap.ReadMetricMap(reader, entry, offset, 24);
 
             return new()
             {
