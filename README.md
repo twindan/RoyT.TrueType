@@ -44,6 +44,8 @@ To learn more about the TrueType font format and terminology used here see the [
     - [GPOS](https://learn.microsoft.com/en-us/typography/opentype/spec/gpos), glyph positioning, kerning pairs and mark anchors
     - [BASE](https://learn.microsoft.com/en-us/typography/opentype/spec/base), horizontal and vertical baselines and script extents
     - [loca](https://learn.microsoft.com/en-us/typography/opentype/spec/loca), offsets into the glyph data
+    - [glyf](https://learn.microsoft.com/en-us/typography/opentype/spec/glyf), simple and composite TrueType glyphs
+    - [CFF ](https://learn.microsoft.com/en-us/typography/opentype/spec/cff), Compact Font Format version 1 dictionaries and Type 2 programs
     - [STAT](https://learn.microsoft.com/en-us/typography/opentype/spec/stat), design axes and named style attributes
     - [SVG](https://learn.microsoft.com/en-us/typography/opentype/spec/svg), plain and gzip-compressed SVG glyph documents
     - [POST](https://learn.microsoft.com/en-us/typography/opentype/spec/post), PostScript metrics and glyph names
@@ -70,7 +72,34 @@ Each parsed table property on `TrueTypeFont` is nullable. A missing table return
 including `cmap`, `name`, `head` and `maxp`. Check `TableRecordEntries` for the raw directory.
 If a companion table is missing, the dependent property also returns `null`. `hmtx` needs
 `hhea` and `maxp`, `vmtx` needs `vhea` and `maxp`, `CBDT` needs `CBLC`, `loca` needs
-`head` and `maxp`, and `cvar` needs `fvar`.
+`head` and `maxp`, `glyf` needs `loca`, and `cvar` needs `fvar`.
+
+## Reading glyph data
+
+```csharp
+if (font.GlyfTable is { } glyf)
+{
+    var glyph = glyf.GetGlyph(glyphId);
+    var points = glyph.Points;
+    var ends = glyph.EndPointsOfContours;
+    var components = glyph.Components;
+}
+else if (font.CffTable is { } cff)
+{
+    var name = cff.GetGlyphName(glyphId);
+    var program = cff.CharStrings[glyphId];
+    var localSubroutines = cff.GetFontDictionary(glyphId).LocalSubroutines;
+}
+```
+
+`GetGlyph` decodes one glyph on demand, even after the font stream closes.
+Simple glyphs expose absolute point coordinates in font units. Composite glyphs
+retain component references, placement arguments and transforms. A zero-length
+glyph has no points or components.
+
+For CID-keyed CFF fonts, `GetGlyphName` returns null and `Charset[glyphId]` gives
+the CID. DICT operands retain their encoded order, including delta arrays.
+The reader exposes Type 2 programs and TrueType instructions without executing them.
 
 ## Inspecting color glyphs
 

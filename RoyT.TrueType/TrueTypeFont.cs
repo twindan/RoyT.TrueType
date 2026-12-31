@@ -8,6 +8,8 @@ using RoyT.TrueType.Tables.Cbdt;
 using RoyT.TrueType.Tables.Cblc;
 using RoyT.TrueType.Tables.Cmap;
 using RoyT.TrueType.Tables.Colr;
+using RoyT.TrueType.Tables.Cff;
+using RoyT.TrueType.Tables.Glyf;
 using RoyT.TrueType.Tables.Cpal;
 using RoyT.TrueType.Tables.Cvar;
 using RoyT.TrueType.Tables.Dsig;
@@ -86,6 +88,8 @@ namespace RoyT.TrueType
             var fvar = Read(TrueTypeTableNames.fvar, FvarTable.FromReader);
             var head = Read(TrueTypeTableNames.head, HeadTable.FromReader);
             var maxp = Read(TrueTypeTableNames.maxp, MaxpTable.FromReader);
+            var loca = head == null || maxp == null ? null : Read(TrueTypeTableNames.loca,
+                (r, entry) => LocaTable.FromReader(r, entry, head.IndexToLocFormat, maxp.NumGlyphs));
             var hhea = Read(TrueTypeTableNames.hhea, HheaTable.FromReader);
             var vhea = Read(TrueTypeTableNames.vhea, VheaTable.FromReader);
 
@@ -97,8 +101,11 @@ namespace RoyT.TrueType
                 NameTable = ReadBounded(TrueTypeTableNames.name, NameTable.FromReader),
                 KernTable = ReadBounded(TrueTypeTableNames.kern, KernTable.FromReader),
                 HeadTable = head,
-                LocaTable = head == null || maxp == null ? null : Read(TrueTypeTableNames.loca,
-                    (r, entry) => LocaTable.FromReader(r, entry, head.IndexToLocFormat, maxp.NumGlyphs)),
+                LocaTable = loca,
+                GlyfTable = loca == null ? null : Read(TrueTypeTableNames.glyf,
+                    (r, entry) => GlyfTable.FromReader(r, entry, loca)),
+                CffTable = Read(TrueTypeTableNames.cff,
+                    (r, entry) => CffTable.FromReader(r, entry, maxp?.NumGlyphs)),
                 MaxpTable = maxp,
                 Os2Table = Read(TrueTypeTableNames.os2, Os2Table.FromReader),
                 CblcTable = cblc,
@@ -276,6 +283,12 @@ namespace RoyT.TrueType
 
         /// <summary>Glyph offsets relative to the glyf table.</summary>
         public LocaTable? LocaTable { get; init; }
+
+        /// <summary>TrueType glyph outlines and component references.</summary>
+        public GlyfTable? GlyfTable { get; init; }
+
+        /// <summary>Compact Font Format version 1 dictionaries and Type 2 glyph programs.</summary>
+        public CffTable? CffTable { get; init; }
 
         /// <summary>Script and language-specific justification rules.</summary>
         public JstfTable? JstfTable { get; init; }

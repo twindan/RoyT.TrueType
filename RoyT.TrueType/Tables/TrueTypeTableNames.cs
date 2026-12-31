@@ -66,6 +66,8 @@
         public const string gdef = "GDEF";
         public const string gpos = "GPOS";
         public const string loca = "loca";
+        public const string glyf = "glyf";
+        public const string cff = "CFF ";
         public const string jstf = "JSTF";
         public const string cvt = "cvt ";
         public const string fpgm = "fpgm";
