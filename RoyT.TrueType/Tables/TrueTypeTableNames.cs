@@ -14,18 +14,18 @@
             VVAR
         ];
         
-        // Current unsupported:
+        // Current unsupported (specimens not yet found)
         //  CFF2: https://learn.microsoft.com/en-us/typography/opentype/spec/cff2
         //  EBDT: https://learn.microsoft.com/en-us/typography/opentype/spec/ebdt
         //  EBLC: https://learn.microsoft.com/en-us/typography/opentype/spec/eblc
         //  EBSC: https://learn.microsoft.com/en-us/typography/opentype/spec/ebsc
-        //  gasp: https://learn.microsoft.com/en-us/typography/opentype/spec/gasp
-        //  hdmx: https://learn.microsoft.com/en-us/typography/opentype/spec/hdmx
         //  HVAR: https://learn.microsoft.com/en-us/typography/opentype/spec/hvar
         //  MATH: https://learn.microsoft.com/en-us/typography/opentype/spec/math
         //  PCLT: https://learn.microsoft.com/en-us/typography/opentype/spec/pclt
-        //  sbix: https://learn.microsoft.com/en-us/typography/opentype/spec/sbix
         //  VORG: https://learn.microsoft.com/en-us/typography/opentype/spec/vorg
+        //  gasp: https://learn.microsoft.com/en-us/typography/opentype/spec/gasp
+        //  hdmx: https://learn.microsoft.com/en-us/typography/opentype/spec/hdmx
+        //  sbix: https://learn.microsoft.com/en-us/typography/opentype/spec/sbix
 
         /// <summary>
         /// <see href="https://learn.microsoft.com/en-us/typography/opentype/spec/avar">Axis Variations Table</see>
