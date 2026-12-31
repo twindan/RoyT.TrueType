@@ -1,6 +1,9 @@
 ﻿using RoyT.TrueType.IO;
 using RoyT.TrueType.Tables;
 using RoyT.TrueType.Tables.Avar;
+using RoyT.TrueType.Tables.Base;
+using RoyT.TrueType.Tables.Gdef;
+using RoyT.TrueType.Tables.Gpos;
 using RoyT.TrueType.Tables.Cbdt;
 using RoyT.TrueType.Tables.Cblc;
 using RoyT.TrueType.Tables.Cmap;
@@ -70,6 +73,7 @@ namespace RoyT.TrueType
 
             var cblc = Read(TrueTypeTableNames.cblc, CblcTable.FromReader);
             var fvar = Read(TrueTypeTableNames.fvar, FvarTable.FromReader);
+            var head = Read(TrueTypeTableNames.head, HeadTable.FromReader);
             var maxp = Read(TrueTypeTableNames.maxp, MaxpTable.FromReader);
             var hhea = Read(TrueTypeTableNames.hhea, HheaTable.FromReader);
             var vhea = Read(TrueTypeTableNames.vhea, VheaTable.FromReader);
@@ -81,7 +85,9 @@ namespace RoyT.TrueType
                 CpalTable = Read(TrueTypeTableNames.cpal, CpalTable.FromReader),
                 NameTable = ReadBounded(TrueTypeTableNames.name, NameTable.FromReader),
                 KernTable = ReadBounded(TrueTypeTableNames.kern, KernTable.FromReader),
-                HeadTable = Read(TrueTypeTableNames.head, HeadTable.FromReader),
+                HeadTable = head,
+                LocaTable = head == null || maxp == null ? null : Read(TrueTypeTableNames.loca,
+                    (r, entry) => LocaTable.FromReader(r, entry, head.IndexToLocFormat, maxp.NumGlyphs)),
                 MaxpTable = maxp,
                 Os2Table = Read(TrueTypeTableNames.os2, Os2Table.FromReader),
                 CblcTable = cblc,
@@ -94,6 +100,9 @@ namespace RoyT.TrueType
                 GvarTable = Read(TrueTypeTableNames.gvar, GvarTable.FromReader),
                 StatTable = Read(TrueTypeTableNames.stat, StatTable.FromReader),
                 SvgTable = Read(TrueTypeTableNames.svg, SvgTable.FromReader),
+                BaseTable = Read(TrueTypeTableNames.baseTable, BaseTable.FromReader),
+                GdefTable = Read(TrueTypeTableNames.gdef, GdefTable.FromReader),
+                GposTable = Read(TrueTypeTableNames.gpos, GposTable.FromReader),
                 GsubTable = Read(TrueTypeTableNames.gsub, GsubTable.FromReader),
                 PostTable = Read(TrueTypeTableNames.post, PostTable.FromReader),
                 MvarTable = Read(TrueTypeTableNames.mvar, MvarTable.FromReader),
@@ -234,6 +243,18 @@ namespace RoyT.TrueType
         /// Script, language and feature-specific glyph substitutions.
         /// </summary>
         public GsubTable? GsubTable { get; init; }
+
+        /// <summary>Baseline coordinates and extents.</summary>
+        public BaseTable? BaseTable { get; init; }
+
+        /// <summary>Glyph classes, attachment points and ligature carets.</summary>
+        public GdefTable? GdefTable { get; init; }
+
+        /// <summary>Glyph positioning rules.</summary>
+        public GposTable? GposTable { get; init; }
+
+        /// <summary>Glyph offsets relative to the glyf table.</summary>
+        public LocaTable? LocaTable { get; init; }
 
         /// <summary>
         /// PostScript metrics and glyph names indexed by glyph ID.

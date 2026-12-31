@@ -1,13 +1,14 @@
+using RoyT.TrueType.Tables.Gsub;
 using System;
 using System.IO;
 
-namespace RoyT.TrueType.Tables.Gsub
+namespace RoyT.TrueType.Tables.Layout
 {
-    internal sealed partial class GsubReader
+    internal sealed partial class LayoutReader
     {
-        private CoverageTable ReadCoverage(int origin, int field)
+        private CoverageTable ReadCoverage(int origin, int field, bool wide = false)
         {
-            int start = Offset(origin, field);
+            int start = Offset(origin, field, wide);
             if (coverages.TryGetValue(start, out var coverage))
             {
                 return coverage;
@@ -27,7 +28,7 @@ namespace RoyT.TrueType.Tables.Gsub
                 {
                     if (range.Value != count)
                     {
-                        throw new InvalidDataException("Invalid GSUB coverage index");
+                        throw new InvalidDataException("Invalid layout coverage index");
                     }
 
                     count += range.EndGlyphId - range.StartGlyphId + 1;
@@ -37,7 +38,7 @@ namespace RoyT.TrueType.Tables.Gsub
             }
             else
             {
-                throw new InvalidDataException("Unknown GSUB coverage format");
+                throw new InvalidDataException("Unknown layout coverage format");
             }
 
             coverages.Add(start, coverage);
@@ -55,7 +56,7 @@ namespace RoyT.TrueType.Tables.Gsub
                 // slots so subsequent substitution indices stay aligned.
                 if (first < previous || (first == previous && !coverage) || first > last)
                 {
-                    throw new InvalidDataException("Invalid GSUB glyph range");
+                    throw new InvalidDataException("Invalid layout glyph range");
                 }
 
                 previous = last;
@@ -77,7 +78,7 @@ namespace RoyT.TrueType.Tables.Gsub
                 {
                     1 => new() { Format = 1, StartGlyphId = U16(start + 2), ClassValues = Values(start + 4) },
                     2 => new() { Format = 2, Ranges = ReadRanges(start) },
-                    _ => throw new InvalidDataException("Unknown GSUB class definition format"),
+                    _ => throw new InvalidDataException("Unknown layout class definition format"),
                 };
                 classes.Add(start, definition);
             }

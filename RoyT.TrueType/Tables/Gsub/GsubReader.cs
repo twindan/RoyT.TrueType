@@ -1,12 +1,13 @@
+using RoyT.TrueType.Tables.Gsub;
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
 
-namespace RoyT.TrueType.Tables.Gsub
+namespace RoyT.TrueType.Tables.Layout
 {
-    // All positions are local to the GSUB buffer. Each offset is resolved against its owning table.
-    internal sealed partial class GsubReader
+    // All positions are local to the layout buffer. Each offset is resolved against its owning table.
+    internal sealed partial class LayoutReader
     {
         private readonly byte[] data;
         private readonly Dictionary<int, CoverageTable> coverages = new();
@@ -16,7 +17,7 @@ namespace RoyT.TrueType.Tables.Gsub
         private int lookupCount;
         private int featureCount;
 
-        internal GsubReader(byte[] data)
+        internal LayoutReader(byte[] data)
         {
             this.data = data;
         }
@@ -25,7 +26,7 @@ namespace RoyT.TrueType.Tables.Gsub
         {
             if (position < 0 || size < 0 || position + size > data.Length)
             {
-                throw new InvalidDataException("Invalid GSUB offset or length");
+                throw new InvalidDataException("Invalid layout offset or length");
             }
         }
 
@@ -40,7 +41,7 @@ namespace RoyT.TrueType.Tables.Gsub
             uint value = ((uint)U16(position) << 16) | U16(position + 2);
             if (value > int.MaxValue)
             {
-                throw new InvalidDataException("GSUB offset or count exceeds table size");
+                throw new InvalidDataException("layout offset or count exceeds table size");
             }
 
             return (int)value;
@@ -51,7 +52,7 @@ namespace RoyT.TrueType.Tables.Gsub
             int relative = wide ? U32(field) : U16(field);
             if (relative == 0 || relative >= data.Length - origin)
             {
-                throw new InvalidDataException("Invalid GSUB subtable offset");
+                throw new InvalidDataException("Invalid layout subtable offset");
             }
 
             return origin + relative;
@@ -82,7 +83,7 @@ namespace RoyT.TrueType.Tables.Gsub
 
         private string Tag(int position) => Encoding.ASCII.GetString(data, position, 4);
 
-        internal GsubTable ReadTable()
+        internal GsubTable ReadGsub()
         {
             if (U16(0) != 1)
             {
@@ -96,22 +97,30 @@ namespace RoyT.TrueType.Tables.Gsub
                 return new GsubTable { MajorVersion = 1 };
             }
 
+            var lists = ReadLists(minor);
+            return new()
+            {
+                MajorVersion = 1,
+                MinorVersion = minor,
+                Scripts = lists.Scripts,
+                Features = lists.Features,
+                Lookups = ReadArray(lists.Lookups + 2, lookupCount, 2, p => ReadLookup(Offset(lists.Lookups, p))),
+                FeatureVariations = lists.Variations,
+            };
+        }
+
+        private (ScriptRecord[] Scripts, FeatureRecord[] Features, int Lookups, FeatureVariationRecord[] Variations) ReadLists(ushort minor)
+        {
             int scripts = Offset(0, 4);
             int features = Offset(0, 6);
             int lookups = Offset(0, 8);
             featureCount = U16(features);
             lookupCount = U16(lookups);
             var records = ReadArray(features + 2, featureCount, 6, p => ReadFeature(Tag(p), Offset(features, p + 4)));
-            return new()
-            {
-                MajorVersion = 1,
-                MinorVersion = minor,
-                Scripts = ReadArray(scripts + 2, U16(scripts), 6, p => ReadScript(Tag(p), Offset(scripts, p + 4))),
-                Features = records,
-                Lookups = ReadArray(lookups + 2, lookupCount, 2, p => ReadLookup(Offset(lookups, p))),
-                FeatureVariations = minor >= 1 && U32(10) != 0
-                    ? ReadVariations(Offset(0, 10, true), records) : Array.Empty<FeatureVariationRecord>(),
-            };
+            var scriptRecords = ReadArray(scripts + 2, U16(scripts), 6, p => ReadScript(Tag(p), Offset(scripts, p + 4)));
+            var variations = minor >= 1 && U32(10) != 0
+                ? ReadVariations(Offset(0, 10, true), records) : Array.Empty<FeatureVariationRecord>();
+            return (scriptRecords, records, lookups, variations);
         }
 
         private ScriptRecord ReadScript(string tag, int start) => new()
@@ -127,7 +136,7 @@ namespace RoyT.TrueType.Tables.Gsub
             var indices = Values(start + 4);
             if ((required != ushort.MaxValue && required >= featureCount) || Array.Exists(indices, i => i >= featureCount))
             {
-                throw new InvalidDataException("Invalid GSUB feature index");
+                throw new InvalidDataException("Invalid layout feature index");
             }
 
             return new()
@@ -143,7 +152,7 @@ namespace RoyT.TrueType.Tables.Gsub
             var indices = Values(start + 2);
             if (Array.Exists(indices, i => i >= lookupCount))
             {
-                throw new InvalidDataException("Invalid GSUB lookup index");
+                throw new InvalidDataException("Invalid layout lookup index");
             }
 
             return new() { FeatureTag = tag, FeatureParamsOffset = U16(start), LookupListIndices = indices };
@@ -211,7 +220,7 @@ namespace RoyT.TrueType.Tables.Gsub
                 var index = U16(p);
                 if (index >= features.Length)
                 {
-                    throw new InvalidDataException("Invalid GSUB alternate feature index");
+                    throw new InvalidDataException("Invalid layout alternate feature index");
                 }
 
                 return new FeatureSubstitution

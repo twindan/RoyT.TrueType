@@ -62,6 +62,11 @@
         /// </summary>
         public const string gsub = "GSUB";
 
+        public const string baseTable = "BASE";
+        public const string gdef = "GDEF";
+        public const string gpos = "GPOS";
+        public const string loca = "loca";
+
         /// <summary>
         /// PostScript Table
         /// </summary>

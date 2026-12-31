@@ -1,0 +1,46 @@
+using RoyT.TrueType.Tables.Gsub;
+using RoyT.TrueType.Tables.Gdef;
+using System;
+using System.IO;
+
+namespace RoyT.TrueType.Tables.Layout
+{
+    internal sealed partial class LayoutReader
+    {
+        internal GdefTable ReadGdef()
+        {
+            if (U16(0) != 1) throw new NotSupportedException("Unsupported GDEF version");
+            var minor = U16(2);
+            int attach = U16(6), caret = U16(8);
+            int sets = minor >= 2 ? U16(12) : 0;
+            if (sets != 0 && U16(sets) != 1)
+                throw new NotSupportedException("Unsupported GDEF mark glyph sets format");
+
+            return new()
+            {
+                MajorVersion = 1, MinorVersion = minor,
+                GlyphClassDef = ReadClassDef(0, 4),
+                MarkAttachClassDef = ReadClassDef(0, 10),
+                AttachCoverage = attach == 0 ? null : ReadCoverage(attach, attach),
+                AttachPoints = attach == 0 ? [] : ReadArray(attach + 4, U16(attach + 2), 2,
+                    p => Values(Offset(attach, p))),
+                LigatureCoverage = caret == 0 ? null : ReadCoverage(caret, caret),
+                LigatureCarets = caret == 0 ? [] : ReadArray(caret + 4, U16(caret + 2), 2, p =>
+                {
+                    int glyph = Offset(caret, p);
+                    return ReadArray(glyph + 2, U16(glyph), 2, q => ReadCaret(Offset(glyph, q)));
+                }),
+                MarkGlyphSets = sets == 0 ? [] : ReadArray(sets + 4, U16(sets + 2), 4, p => ReadCoverage(sets, p, true)),
+                ItemVariationStore = minor >= 3 ? ReadStore(14) : null,
+            };
+        }
+
+        private CaretValue ReadCaret(int p) => U16(p) switch
+        {
+            1 => new(1, I16(p + 2), null, null),
+            2 => new(2, null, U16(p + 2), null),
+            3 => new(3, I16(p + 2), null, Optional(p, p + 4, ReadDevice)),
+            _ => throw new InvalidDataException("Invalid GDEF caret format"),
+        };
+    }
+}

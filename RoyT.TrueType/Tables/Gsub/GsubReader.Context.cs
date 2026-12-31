@@ -1,9 +1,10 @@
+using RoyT.TrueType.Tables.Gsub;
 using System;
 using System.IO;
 
-namespace RoyT.TrueType.Tables.Gsub
+namespace RoyT.TrueType.Tables.Layout
 {
-    internal sealed partial class GsubReader
+    internal sealed partial class LayoutReader
     {
         private ContextSubstitution ReadContext(int start, ushort format, bool chained)
         {
@@ -89,7 +90,7 @@ namespace RoyT.TrueType.Tables.Gsub
             int inputCount = U16(position);
             if (inputCount == 0)
             {
-                throw new InvalidDataException("Empty GSUB input sequence");
+                throw new InvalidDataException("Empty layout input sequence");
             }
 
             int countPosition = position + 2;
@@ -129,7 +130,7 @@ namespace RoyT.TrueType.Tables.Gsub
                 var lookup = U16(p + 2);
                 if (sequence >= inputCount || lookup >= lookupCount)
                 {
-                    throw new InvalidDataException("Invalid GSUB sequence lookup record");
+                    throw new InvalidDataException("Invalid layout sequence lookup record");
                 }
 
                 return new SequenceLookup { SequenceIndex = sequence, LookupListIndex = lookup };

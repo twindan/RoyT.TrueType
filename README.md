@@ -31,6 +31,10 @@ To learn more about the TrueType font format and terminology used here see the [
     - [CVAR](https://learn.microsoft.com/en-us/typography/opentype/spec/cvar), control value variations
     - [GVAR](https://learn.microsoft.com/en-us/typography/opentype/spec/gvar), glyph point variations
     - [GSUB](https://learn.microsoft.com/en-us/typography/opentype/spec/gsub), glyph substitution rules for scripts, languages and features
+    - [GDEF](https://learn.microsoft.com/en-us/typography/opentype/spec/gdef), glyph classes, attachment points, ligature carets and mark sets
+    - [GPOS](https://learn.microsoft.com/en-us/typography/opentype/spec/gpos), glyph positioning, kerning pairs and mark anchors
+    - [BASE](https://learn.microsoft.com/en-us/typography/opentype/spec/base), horizontal and vertical baselines and script extents
+    - [loca](https://learn.microsoft.com/en-us/typography/opentype/spec/loca), offsets into the glyph data
     - [STAT](https://learn.microsoft.com/en-us/typography/opentype/spec/stat), design axes and named style attributes
     - [SVG](https://learn.microsoft.com/en-us/typography/opentype/spec/svg), plain and gzip-compressed SVG glyph documents
     - [POST](https://learn.microsoft.com/en-us/typography/opentype/spec/post), PostScript metrics and glyph names
@@ -56,7 +60,8 @@ To learn more about the TrueType font format and terminology used here see the [
 Each parsed table property on `TrueTypeFont` is nullable. A missing table returns `null`,
 including `cmap`, `name`, `head` and `maxp`. Check `TableRecordEntries` for the raw directory.
 If a companion table is missing, the dependent property also returns `null`. `hmtx` needs
-`hhea` and `maxp`, `vmtx` needs `vhea` and `maxp`, `CBDT` needs `CBLC`, and `cvar` needs `fvar`.
+`hhea` and `maxp`, `vmtx` needs `vhea` and `maxp`, `CBDT` needs `CBLC`, `loca` needs
+`head` and `maxp`, and `cvar` needs `fvar`.
 
 ## Inspecting color glyphs
 
@@ -127,6 +132,25 @@ strike containing the glyph. To choose a size, inspect `font.CblcTable.Strikes` 
 zero-based index to `TryGetBitmap(glyphId, strikeIndex, out var bitmap)`.
 Formats 17, 18 and 19 return the original PNG bytes. Other supported formats expose packed
 pixels or component records. The example looks up one Unicode code point at a time.
+
+## Inspecting glyph layout
+
+```csharp
+var glyphId = checked((ushort)GlyphHelper.GetGlyphIndex('A', font));
+var glyphClass = font.GdefTable?.GetGlyphClass(glyphId);
+var baselines = font.BaseTable?.HorizontalAxis?.BaselineTags;
+if (font.LocaTable is { } loca)
+{
+    Console.WriteLine($"Offset in glyf: {loca.Offsets[glyphId]}, length: {loca.GetGlyphLength(glyphId)}");
+}
+```
+
+GPOS uses the same script, language and feature indices as GSUB within its own lists.
+Follow the selected feature's lookup indices into `font.GposTable.Lookups`. For a
+`PairAdjustment` subtable, `GetPair(leftGlyphId, rightGlyphId)` handles both explicit
+pairs and class pairs. The result describes one rule. A shaping engine selects and
+applies the relevant rules in context. Variation indices in GPOS refer to the GDEF
+variation store.
 
 ## Inspecting glyph substitutions
 

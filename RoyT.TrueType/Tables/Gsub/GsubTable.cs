@@ -1,4 +1,5 @@
 using RoyT.TrueType.IO;
+using RoyT.TrueType.Tables.Layout;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -17,8 +18,7 @@ namespace RoyT.TrueType.Tables.Gsub
                 throw new InvalidDataException("Invalid GSUB table length");
             }
 
-            using var bounds = reader.EnterTable(entry);
-            return new GsubReader(reader.ReadBytes((int)entry.Length)).ReadTable();
+            return LayoutReader.FromReader(reader, entry).ReadGsub();
         }
 
         public static GsubTable Empty { get; } = new();
