@@ -41,17 +41,18 @@ using System.IO;
 
 namespace RoyT.TrueType
 {
+
     public sealed class TrueTypeFont
     {
-        public static TrueTypeFont FromFile(string path)
+        public static TrueTypeFont FromFile(string path, TrueTypeFontOpenFlags flags = TrueTypeFontOpenFlags.None)
         {
             using var fstream = File.OpenRead(path);
             using var reader = new FontReader(fstream);
 
-            return FromStream(reader, path);
+            return FromStream(reader, path, flags);
         }
 
-        public static IReadOnlyList<TrueTypeFont> FromCollectionFile(string path)
+        public static IReadOnlyList<TrueTypeFont> FromCollectionFile(string path, TrueTypeFontOpenFlags flags = TrueTypeFontOpenFlags.None)
         {
             using var fstream = File.OpenRead(path);
             using var reader = new FontReader(fstream);
@@ -65,16 +66,16 @@ namespace RoyT.TrueType
             foreach (var offset in header.TableDirectoryOffsets)
             {
                 reader.Seek(offset);
-                fonts.Add(FromStream(reader, path, collectionSignature));
+                fonts.Add(FromStream(reader, path, collectionSignature, flags));
             }
 
             return fonts;
         }
 
-        public static TrueTypeFont FromStream(FontReader reader, string source)
-            => FromStream(reader, source, null);
+        public static TrueTypeFont FromStream(FontReader reader, string source, TrueTypeFontOpenFlags flags = TrueTypeFontOpenFlags.None)
+            => FromStream(reader, source, null, flags);
 
-        private static TrueTypeFont FromStream(FontReader reader, string source, DsigTable? collectionSignature)
+        private static TrueTypeFont FromStream(FontReader reader, string source, DsigTable? collectionSignature, TrueTypeFontOpenFlags flags = TrueTypeFontOpenFlags.None)
         {
             var offsetTable = OffsetTable.FromReader(reader);
             var entries = ReadTableRecords(reader, offsetTable);
