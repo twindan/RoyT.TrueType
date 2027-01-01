@@ -64,6 +64,14 @@ namespace RoyT.TrueType.Tests
             Assert.Null(pairs.GetPair(6, 9));
             Assert.Equal(30, pairs.GetPair(7, 9)!.First!.XAdvance);
 
+            using var strict = Create("GPOS", data);
+            Assert.Throws<InvalidDataException>(() => TrueTypeFont.FromStream(strict, "test", TrueTypeFontOpenFlags.Strict));
+
+            data[^1] = 2; // Correct start index for the second range.
+            using var valid = Create("GPOS", data);
+            var font = TrueTypeFont.FromStream(valid, "test", TrueTypeFontOpenFlags.Strict);
+            Assert.Equal(2, font.GposTable!.Lookups[0].Subtables[0].Coverage!.GetIndex(7));
+
             data[^1] = 1; // An explicit but inconsistent index.
             using var invalid = Create("GPOS", data);
             Assert.Throws<InvalidDataException>(() => TrueTypeFont.FromStream(invalid, "test"));

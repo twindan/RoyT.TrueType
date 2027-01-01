@@ -25,7 +25,7 @@ namespace RoyT.TrueType.Tables.Layout
                 var ranges = ReadRanges(start, coverage: true);
                 // Code2000 leaves all start indices zero in some GPOS pair lookups.
                 // Infer them only when there is exactly one pair set per covered glyph.
-                bool inferIndices = pairSetCount.HasValue && ranges.Length > 1 &&
+                bool inferIndices = !Strict && pairSetCount.HasValue && ranges.Length > 1 &&
                     Array.TrueForAll(ranges, range => range.Value == 0);
                 int count = 0;
                 for (int i = 0; i < ranges.Length; i++)

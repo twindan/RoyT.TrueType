@@ -8,12 +8,18 @@ namespace RoyT.TrueType.Tables.Layout
 {
     internal sealed partial class LayoutReader
     {
-        internal static LayoutReader FromReader(FontReader reader, TableRecordEntry entry)
+        private bool Strict { get; init; }
+
+        internal static LayoutReader FromReader(FontReader reader, TableRecordEntry entry,
+            TrueTypeFontOpenFlags flags = TrueTypeFontOpenFlags.None)
         {
             using var bounds = reader.EnterTable(entry);
             if (entry.Length > int.MaxValue)
                 throw new InvalidDataException("Layout table too large");
-            return new LayoutReader(reader.ReadBytes((int)entry.Length));
+            return new LayoutReader(reader.ReadBytes((int)entry.Length))
+            {
+                Strict = (flags & TrueTypeFontOpenFlags.Strict) != 0,
+            };
         }
 
         private short I16(int position) => unchecked((short)U16(position));

@@ -154,7 +154,7 @@ namespace RoyT.TrueType
                 MathTable = Read(TrueTypeTableNames.MATH, MathTable.FromReader),
                 PcltTable = Read(TrueTypeTableNames.PCLT, PcltTable.FromReader),
                 VorgTable = Read(TrueTypeTableNames.VORG, VorgTable.FromReader),
-                GposTable = Read(TrueTypeTableNames.GPOS, GposTable.FromReader),
+                GposTable = Read(TrueTypeTableNames.GPOS, (r, entry) => GposTable.FromReader(r, entry, flags)),
                 GsubTable = Read(TrueTypeTableNames.GSUB, GsubTable.FromReader),
                 PostTable = Read(TrueTypeTableNames.post, PostTable.FromReader),
                 MvarTable = Read(TrueTypeTableNames.MVAR, MvarTable.FromReader),

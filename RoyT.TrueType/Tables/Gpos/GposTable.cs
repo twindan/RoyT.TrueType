@@ -8,7 +8,10 @@ namespace RoyT.TrueType.Tables.Gpos
     public sealed class GposTable
     {
         public static GposTable FromReader(FontReader reader, TableRecordEntry entry)
-            => LayoutReader.FromReader(reader, entry).ReadGpos();
+            => FromReader(reader, entry, TrueTypeFontOpenFlags.None);
+
+        internal static GposTable FromReader(FontReader reader, TableRecordEntry entry, TrueTypeFontOpenFlags flags)
+            => LayoutReader.FromReader(reader, entry, flags).ReadGpos();
 
         public ushort MajorVersion { get; init; }
         public ushort MinorVersion { get; init; }
