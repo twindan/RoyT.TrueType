@@ -6,7 +6,7 @@ namespace RoyT.TrueType.Tables.Layout
 {
     internal sealed partial class LayoutReader
     {
-        private CoverageTable ReadCoverage(int origin, int field, bool wide = false)
+        private CoverageTable ReadCoverage(int origin, int field, bool wide = false, int? pairSetCount = null)
         {
             int start = Offset(origin, field, wide);
             if (coverages.TryGetValue(start, out var coverage))
@@ -23,16 +23,32 @@ namespace RoyT.TrueType.Tables.Layout
             else if (format == 2)
             {
                 var ranges = ReadRanges(start, coverage: true);
+                // Code2000 leaves all start indices zero in some GPOS pair lookups.
+                // Infer them only when there is exactly one pair set per covered glyph.
+                bool inferIndices = pairSetCount.HasValue && ranges.Length > 1 &&
+                    Array.TrueForAll(ranges, range => range.Value == 0);
                 int count = 0;
-                foreach (var range in ranges)
+                for (int i = 0; i < ranges.Length; i++)
                 {
+                    var range = ranges[i];
                     if (range.Value != count)
                     {
-                        throw new InvalidDataException("Invalid layout coverage index");
+                        if (!inferIndices || count >= pairSetCount)
+                            throw new InvalidDataException("Invalid layout coverage index");
+
+                        ranges[i] = new GlyphRange
+                        {
+                            StartGlyphId = range.StartGlyphId,
+                            EndGlyphId = range.EndGlyphId,
+                            Value = (ushort)count,
+                        };
                     }
 
                     count += range.EndGlyphId - range.StartGlyphId + 1;
                 }
+
+                if (inferIndices && count != pairSetCount)
+                    throw new InvalidDataException("Invalid layout coverage index");
 
                 coverage = new() { Format = format, Ranges = ranges, GlyphCount = count };
             }

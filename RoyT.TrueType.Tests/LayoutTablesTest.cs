@@ -48,6 +48,32 @@ namespace RoyT.TrueType.Tests
         }
 
         [Fact]
+        public void ShouldInferZeroCoverageIndicesOnlyForMatchingPairSets()
+        {
+            byte[] data = [
+                0, 1, 0, 0, 0, 10, 0, 12, 0, 14, 0, 0, 0, 0,
+                0, 1, 0, 4, 0, 2, 0, 0, 0, 1, 0, 8,
+                0, 1, 0, 34, 0, 4, 0, 0, 0, 3, 0, 16, 0, 22, 0, 28,
+                0, 1, 0, 9, 0, 10, 0, 1, 0, 9, 0, 20, 0, 1, 0, 9, 0, 30,
+                0, 2, 0, 2, 0, 4, 0, 5, 0, 0, 0, 7, 0, 7, 0, 0
+            ];
+            using var reader = Create("GPOS", data);
+            var lookup = TrueTypeFont.FromStream(reader, "test").GposTable!.Lookups[0];
+            var pairs = Assert.IsType<PairAdjustment>(lookup.Subtables[0]);
+            Assert.Equal(20, pairs.GetPair(5, 9)!.First!.XAdvance);
+            Assert.Null(pairs.GetPair(6, 9));
+            Assert.Equal(30, pairs.GetPair(7, 9)!.First!.XAdvance);
+
+            data[^1] = 1; // An explicit but inconsistent index.
+            using var invalid = Create("GPOS", data);
+            Assert.Throws<InvalidDataException>(() => TrueTypeFont.FromStream(invalid, "test"));
+            data[^1] = 0;
+            data[^3] = 8; // Four glyphs but only three pair sets.
+            using var mismatch = Create("GPOS", data);
+            Assert.Throws<InvalidDataException>(() => TrueTypeFont.FromStream(mismatch, "test"));
+        }
+
+        [Fact]
         public void ShouldReadShortOffsetsAndEmptyGlyphs()
         {
             using var reader = Create("loca", [0, 0, 0, 4, 0, 4, 0x80, 1]);

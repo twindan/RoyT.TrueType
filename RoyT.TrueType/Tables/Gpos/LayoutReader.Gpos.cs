@@ -57,7 +57,8 @@ namespace RoyT.TrueType.Tables.Layout
             if (type is < 1 or > 6 || (format != 1 && !(format == 2 && type <= 2)))
                 return new UnsupportedPositioning(format);
 
-            var coverage = ReadCoverage(p, p + 2);
+            int? pairSetCount = type == 2 && format == 1 ? U16(p + 8) : null;
+            var coverage = ReadCoverage(p, p + 2, pairSetCount: pairSetCount);
             return positions[(type, p)] = type switch
             {
                 1 => new SingleAdjustment(format, coverage, ReadSingles(p, format)),

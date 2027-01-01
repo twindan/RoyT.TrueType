@@ -89,6 +89,35 @@ namespace RoyT.TrueType.Tests
         }
 
         [Fact]
+        public void ShouldUseFirstBitmapAtSharedEmbeddedBoundary()
+        {
+            byte[] data = [
+                0, 2, 0, 0, 0, 0, 0, 1,
+                0, 0, 0, 56, 0, 0, 0, 56, 0, 0, 0, 2, .. new byte[28],
+                0, 1, 0, 3, 8, 8, 1, 1,
+                0, 1, 0, 2, 0, 0, 0, 16,
+                0, 2, 0, 3, 0, 0, 0, 36,
+                0, 1, 0, 2, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 6, 0, 0, 0, 12,
+                0, 1, 0, 2, 0, 0, 0, 16, 0, 0, 0, 0, 0, 0, 0, 6, 0, 0, 0, 12
+            ];
+            using var locations = CreateReader("EBLC", data);
+            var eblc = EblcTable.FromReader(locations, TableRecordEntry.FromReader(locations));
+            using var images = CreateReader("EBDT", [
+                0, 2, 0, 0, 1, 1, 0, 1, 1, 0, 1, 1, 0, 1, 2, 0,
+                1, 1, 0, 1, 3, 0, 1, 1, 0, 1, 4, 0
+            ]);
+            var table = EbdtTable.FromReader(images, TableRecordEntry.FromReader(images), eblc);
+            Assert.True(table.TryGetBitmap(2, out var shared));
+            Assert.Equal(2, shared.Metrics.Advance);
+            Assert.True(table.TryGetBitmap(3, out var next));
+            Assert.Equal(4, next.Metrics.Advance);
+
+            data[65] = 1; // Overlap both glyphs of the first range.
+            using var invalid = CreateReader("EBLC", data);
+            Assert.Throws<InvalidDataException>(() => EblcTable.FromReader(invalid, TableRecordEntry.FromReader(invalid)));
+        }
+
+        [Fact]
         public void ShouldReadSeparatedUnorderedIndexesAndEnforceBounds()
         {
             byte[] data = [

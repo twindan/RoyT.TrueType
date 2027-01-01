@@ -85,8 +85,15 @@ namespace RoyT.TrueType.Tables.Cblc
             for (int i = 0; i < records.Length; i++)
             {
                 var (first, last, relative) = records[i];
-                if (i > 0 && first <= records[i - 1].Last)
-                    throw new InvalidDataException("Invalid bitmap glyph range order or overlap");
+                if (i > 0)
+                {
+                    // FireflySung repeats one boundary glyph in adjacent EBLC ranges.
+                    // Bitmap lookup uses the first available image for that glyph.
+                    var previous = records[i - 1];
+                    bool sharedBoundary = embedded && previous.First < first && first == previous.Last && first < last;
+                    if (first <= previous.Last && !sharedBoundary)
+                        throw new InvalidDataException("Invalid bitmap glyph range order or overlap");
+                }
                 if (list + relative + 8 > indexEnd)
                     throw new InvalidDataException("Invalid bitmap index offset");
 
