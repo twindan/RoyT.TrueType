@@ -8,7 +8,10 @@ namespace RoyT.TrueType.Tables.Jstf
     public sealed class JstfTable
     {
         public static JstfTable FromReader(FontReader reader, TableRecordEntry entry)
-            => LayoutReader.FromReader(reader, entry).ReadJstf();
+            => FromReader(reader, entry, TrueTypeFontOpenFlags.None);
+
+        internal static JstfTable FromReader(FontReader reader, TableRecordEntry entry, TrueTypeFontOpenFlags flags)
+            => LayoutReader.FromReader(reader, entry, flags).ReadJstf();
 
         public ushort MajorVersion { get; init; }
         public ushort MinorVersion { get; init; }

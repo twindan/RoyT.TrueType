@@ -12,13 +12,16 @@ namespace RoyT.TrueType.Tables.Gsub
     public sealed class GsubTable
     {
         public static GsubTable FromReader(FontReader reader, TableRecordEntry entry)
+            => FromReader(reader, entry, TrueTypeFontOpenFlags.None);
+
+        internal static GsubTable FromReader(FontReader reader, TableRecordEntry entry, TrueTypeFontOpenFlags flags)
         {
             if (entry.Length < 10 || entry.Length > int.MaxValue)
             {
                 throw new InvalidDataException("Invalid GSUB table length");
             }
 
-            return LayoutReader.FromReader(reader, entry).ReadGsub();
+            return LayoutReader.FromReader(reader, entry, flags).ReadGsub();
         }
 
         public static GsubTable Empty { get; } = new();

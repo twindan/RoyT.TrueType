@@ -2,6 +2,7 @@ using RoyT.TrueType.IO;
 using RoyT.TrueType.Tables;
 using RoyT.TrueType.Tables.Gdef;
 using RoyT.TrueType.Tables.Gpos;
+using RoyT.TrueType.Tables.Gsub;
 using RoyT.TrueType.Tables.Variations;
 using System;
 using System.Buffers.Binary;
@@ -45,6 +46,50 @@ namespace RoyT.TrueType.Tests
             Assert.Equal(font.MaxpTable!.NumGlyphs + 1, loca.Offsets.Count);
             Assert.Equal(40u, loca.Offsets[1]);
             Assert.Equal(70u, loca.GetGlyphLength(1));
+        }
+
+        [Fact]
+        public void ShouldPreservePermutedCoverageIndicesUnlessStrict()
+        {
+            byte[] data = [
+                0, 1, 0, 0, 0, 10, 0, 12, 0, 14, 0, 0, 0, 0,
+                0, 1, 0, 4, 0, 1, 0, 0, 0, 1, 0, 8,
+                0, 2, 0, 12, 0, 3, 0, 70, 0, 40, 0, 50,
+                0, 2, 0, 2, 0, 4, 0, 5, 0, 1, 0, 7, 0, 7, 0, 0
+            ];
+            using var reader = Create("GSUB", data);
+            var lookup = TrueTypeFont.FromStream(reader, "test").GsubTable!.Lookups[0];
+            var single = Assert.IsType<SingleSubstitution>(lookup.Subtables[0]);
+            Assert.True(single.TrySubstitute(5, out var last));
+            Assert.Equal(50, last);
+            Assert.True(single.TrySubstitute(7, out var first));
+            Assert.Equal(70, first);
+
+            using var strict = Create("GSUB", data);
+            Assert.Throws<InvalidDataException>(() => TrueTypeFont.FromStream(strict, "test", TrueTypeFontOpenFlags.Strict));
+
+            data[^7] = 2; // Missing index 1.
+            using var gap = Create("GSUB", data);
+            Assert.Throws<InvalidDataException>(() => TrueTypeFont.FromStream(gap, "test"));
+            data[^7] = 0; // Both ranges start at index 0.
+            using var duplicate = Create("GSUB", data);
+            Assert.Throws<InvalidDataException>(() => TrueTypeFont.FromStream(duplicate, "test"));
+        }
+
+        [Fact]
+        public void ShouldIgnoreOrphanedAttachmentCoverageUnlessStrict()
+        {
+            byte[] data = [
+                0, 1, 0, 0, 0, 0, 0, 12, 0, 0, 0, 0,
+                0, 4, 0, 0, 0, 1, 0, 1, 0, 7
+            ];
+            using var reader = Create("GDEF", data);
+            var gdef = TrueTypeFont.FromStream(reader, "test").GdefTable!;
+            Assert.Null(gdef.AttachCoverage);
+            Assert.Empty(gdef.AttachPoints);
+
+            using var strict = Create("GDEF", data);
+            Assert.Throws<InvalidDataException>(() => TrueTypeFont.FromStream(strict, "test", TrueTypeFontOpenFlags.Strict));
         }
 
         [Fact]

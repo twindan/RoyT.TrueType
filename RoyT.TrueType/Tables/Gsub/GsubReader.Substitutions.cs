@@ -33,7 +33,16 @@ namespace RoyT.TrueType.Tables.Layout
                     var range = ranges[i];
                     if (range.Value != count)
                     {
-                        if (!inferIndices || count >= pairSetCount)
+                        if (Strict)
+                            throw new InvalidDataException("Invalid layout coverage index");
+
+                        if (!inferIndices)
+                        {
+                            count = ValidatePermutedCoverage(ranges);
+                            break;
+                        }
+
+                        if (count >= pairSetCount)
                             throw new InvalidDataException("Invalid layout coverage index");
 
                         ranges[i] = new GlyphRange
@@ -59,6 +68,22 @@ namespace RoyT.TrueType.Tables.Layout
 
             coverages.Add(start, coverage);
             return coverage;
+        }
+
+        private static int ValidatePermutedCoverage(GlyphRange[] ranges)
+        {
+            // Charis SIL 4.100 stores records in a different order from the glyphs.
+            // Check that every index occurs exactly once without changing glyph lookup order.
+            var byIndex = (GlyphRange[])ranges.Clone();
+            Array.Sort(byIndex, (a, b) => a.Value.CompareTo(b.Value));
+            int count = 0;
+            foreach (var range in byIndex)
+            {
+                if (range.Value != count)
+                    throw new InvalidDataException("Invalid layout coverage index");
+                count += range.EndGlyphId - range.StartGlyphId + 1;
+            }
+            return count;
         }
 
         private GlyphRange[] ReadRanges(int start, bool coverage = false, bool deferOrderCheck = false)

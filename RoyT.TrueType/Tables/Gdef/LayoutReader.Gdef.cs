@@ -16,13 +16,23 @@ namespace RoyT.TrueType.Tables.Layout
             if (sets != 0 && U16(sets) != 1)
                 throw new NotSupportedException("Unsupported GDEF mark glyph sets format");
 
+            var attachCoverage = attach == 0 ? null : ReadCoverage(attach, attach);
+            int attachCount = attach == 0 ? 0 : U16(attach + 2);
+            if (attachCoverage != null && attachCoverage.GlyphCount != attachCount)
+            {
+                // Charis SIL 4.100 has coverage but no attachment records to look up.
+                if (Strict || attachCount != 0)
+                    throw new InvalidDataException("Invalid GDEF attachment count");
+                attachCoverage = null;
+            }
+
             return new()
             {
                 MajorVersion = 1, MinorVersion = minor,
                 GlyphClassDef = ReadClassDef(0, 4),
                 MarkAttachClassDef = ReadClassDef(0, 10),
-                AttachCoverage = attach == 0 ? null : ReadCoverage(attach, attach),
-                AttachPoints = attach == 0 ? [] : ReadArray(attach + 4, U16(attach + 2), 2,
+                AttachCoverage = attachCoverage,
+                AttachPoints = attachCount == 0 ? [] : ReadArray(attach + 4, attachCount, 2,
                     p => Values(Offset(attach, p))),
                 LigatureCoverage = caret == 0 ? null : ReadCoverage(caret, caret),
                 LigatureCarets = caret == 0 ? [] : ReadArray(caret + 4, U16(caret + 2), 2, p =>

@@ -10,7 +10,10 @@ namespace RoyT.TrueType.Tables.Mathematics
         MathGlyphInfo GlyphInfo, MathVariants Variants)
     {
         public static MathTable FromReader(FontReader reader, TableRecordEntry entry)
-            => LayoutReader.FromReader(reader, entry).ReadMath();
+            => FromReader(reader, entry, TrueTypeFontOpenFlags.None);
+
+        internal static MathTable FromReader(FontReader reader, TableRecordEntry entry, TrueTypeFontOpenFlags flags)
+            => LayoutReader.FromReader(reader, entry, flags).ReadMath();
     }
 
     public sealed record MathValueRecord(short Value, DeviceTable? Device);

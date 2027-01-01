@@ -9,7 +9,10 @@ namespace RoyT.TrueType.Tables.Gdef
     public sealed class GdefTable
     {
         public static GdefTable FromReader(FontReader reader, TableRecordEntry entry)
-            => LayoutReader.FromReader(reader, entry).ReadGdef();
+            => FromReader(reader, entry, TrueTypeFontOpenFlags.None);
+
+        internal static GdefTable FromReader(FontReader reader, TableRecordEntry entry, TrueTypeFontOpenFlags flags)
+            => LayoutReader.FromReader(reader, entry, flags).ReadGdef();
 
         public ushort MajorVersion { get; init; }
         public ushort MinorVersion { get; init; }
