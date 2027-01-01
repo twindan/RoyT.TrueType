@@ -89,6 +89,34 @@ namespace RoyT.TrueType.Tests
         }
 
         [Fact]
+        public void ShouldIncludeLowerGlyphsAfterFirstStoredRangeUnlessStrict()
+        {
+            byte[] data = [
+                0, 1, 0, 0, 0, 2, .. new byte[6],
+                .. "EBLC"u8, .. new byte[7], 44, 0, 0, 0, 112,
+                .. "EBDT"u8, .. new byte[7], 156, 0, 0, 0, 6,
+                0, 2, 0, 0, 0, 0, 0, 1,
+                0, 0, 0, 56, 0, 0, 0, 56, 0, 0, 0, 2, .. new byte[28],
+                0, 4, 0, 4, 8, 8, 1, 1,
+                0, 4, 0, 4, 0, 0, 0, 16,
+                0, 0, 0, 0, 0, 0, 0, 36,
+                0, 2, 0, 5, 0, 0, 0, 4, 0, 0, 0, 1, 2, 2, 0, 0, 2, 0, 0, 0,
+                0, 2, 0, 5, 0, 0, 0, 5, 0, 0, 0, 1, 2, 2, 0, 0, 2, 0, 0, 0,
+                0, 2, 0, 0, 0x80, 0xF0, 0, 0
+            ];
+            using var reader = new FontReader(new MemoryStream(data));
+            var table = TrueTypeFont.FromStream(reader, "test").EbdtTable!;
+            Assert.Equal(0, Assert.Single(table.Strikes).StartGlyphIndex);
+            Assert.True(table.TryGetBitmap(0, out var glyph));
+            Assert.Equal(0xF0, Assert.Single(glyph.ImageData));
+            Assert.False(table.TryGetBitmap(3, out _));
+            Assert.True(table.TryGetBitmap(4, out _));
+
+            using var strict = new FontReader(new MemoryStream(data));
+            Assert.Throws<InvalidDataException>(() => TrueTypeFont.FromStream(strict, "test", TrueTypeFontOpenFlags.Strict));
+        }
+
+        [Fact]
         public void ShouldUseFirstBitmapAtSharedEmbeddedBoundary()
         {
             byte[] data = [

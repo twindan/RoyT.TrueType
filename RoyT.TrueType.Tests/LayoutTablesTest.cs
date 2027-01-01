@@ -77,6 +77,27 @@ namespace RoyT.TrueType.Tests
         }
 
         [Fact]
+        public void ShouldReadGlyphClassesAtOffsetTenUnlessStrict()
+        {
+            byte[] data = [
+                0, 1, 0, 0, 0, 10, 0, 0, 0, 0,
+                0, 2, 0, 2, 0, 4, 0, 6, 0, 2, 0, 8, 0, 9, 0, 3
+            ];
+            using var reader = Create("GDEF", data);
+            var gdef = TrueTypeFont.FromStream(reader, "test").GdefTable!;
+            Assert.Equal(GlyphClass.Ligature, gdef.GetGlyphClass(5));
+            Assert.Equal(GlyphClass.Mark, gdef.GetGlyphClass(9));
+            Assert.Null(gdef.MarkAttachClassDef);
+
+            using var strict = Create("GDEF", data);
+            Assert.Throws<InvalidDataException>(() => TrueTypeFont.FromStream(strict, "test", TrueTypeFontOpenFlags.Strict));
+
+            data[11] = 3; // The glyph class definition itself must still be valid.
+            using var invalid = Create("GDEF", data);
+            Assert.Throws<InvalidDataException>(() => TrueTypeFont.FromStream(invalid, "test"));
+        }
+
+        [Fact]
         public void ShouldIgnoreOrphanedAttachmentCoverageUnlessStrict()
         {
             byte[] data = [

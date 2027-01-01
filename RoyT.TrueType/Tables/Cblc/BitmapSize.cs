@@ -10,7 +10,8 @@ namespace RoyT.TrueType.Tables.Cblc
     /// </summary>
     public sealed class BitmapSize
     {
-        internal static BitmapSize[] ReadStrikes(FontReader reader, TableRecordEntry entry)
+        internal static BitmapSize[] ReadStrikes(FontReader reader, TableRecordEntry entry,
+            TrueTypeFontOpenFlags flags = TrueTypeFontOpenFlags.None)
         {
             long start = entry.Offset;
             long end = start + entry.Length;
@@ -25,13 +26,14 @@ namespace RoyT.TrueType.Tables.Cblc
             for (int i = 0; i < strikes.Length; i++)
             {
                 reader.Seek(start + 8 + 48L * i);
-                strikes[i] = FromReader(reader, start, headerSize, end, entry.Tag == TrueTypeTableNames.EBLC);
+                strikes[i] = FromReader(reader, start, headerSize, end, entry.Tag == TrueTypeTableNames.EBLC,
+                    (flags & TrueTypeFontOpenFlags.Strict) != 0);
             }
 
             return strikes;
         }
 
-        private static BitmapSize FromReader(FontReader reader, long start, long headerSize, long end, bool embedded)
+        private static BitmapSize FromReader(FontReader reader, long start, long headerSize, long end, bool embedded, bool strict)
         {
             var offset = reader.ReadUInt32BigEndian();
             var size = reader.ReadUInt32BigEndian();
@@ -44,18 +46,14 @@ namespace RoyT.TrueType.Tables.Cblc
 
             reader.ReadUInt32BigEndian(); // colorRef is unused
             var subtables = new IndexSubtable[count];
-            var strike = new BitmapSize
-            {
-                Horizontal = SbitLineMetrics.FromReader(reader),
-                Vertical = SbitLineMetrics.FromReader(reader),
-                StartGlyphIndex = reader.ReadUInt16BigEndian(),
-                EndGlyphIndex = reader.ReadUInt16BigEndian(),
-                PpemX = reader.ReadByte(),
-                PpemY = reader.ReadByte(),
-                BitDepth = reader.ReadByte(),
-                Flags = (BitmapSizeFlags)reader.ReadSByte(),
-                IndexSubtables = subtables,
-            };
+            var horizontal = SbitLineMetrics.FromReader(reader);
+            var vertical = SbitLineMetrics.FromReader(reader);
+            var startGlyph = reader.ReadUInt16BigEndian();
+            var endGlyph = reader.ReadUInt16BigEndian();
+            var ppemX = reader.ReadByte();
+            var ppemY = reader.ReadByte();
+            var bitDepth = reader.ReadByte();
+            var flags = (BitmapSizeFlags)reader.ReadSByte();
 
             reader.Seek(list);
             var records = new (ushort First, ushort Last, uint Offset)[count];
@@ -65,8 +63,7 @@ namespace RoyT.TrueType.Tables.Cblc
                 var first = reader.ReadUInt16BigEndian();
                 var last = reader.ReadUInt16BigEndian();
                 var relative = reader.ReadUInt32BigEndian();
-                if (first > last || first < strike.StartGlyphIndex || last > strike.EndGlyphIndex ||
-                    relative < count * 8L)
+                if (first > last || last > endGlyph || relative < count * 8L)
                     throw new InvalidDataException("Invalid bitmap glyph range or index offset");
 
                 records[i] = (first, last, relative);
@@ -79,12 +76,19 @@ namespace RoyT.TrueType.Tables.Cblc
             if (embedded && count != 0 && firstOffset > count * 8L)
                 indexEnd = Math.Min(end, list + firstOffset + size);
 
+            // uMing reports the start of the first stored range rather than the
+            // lowest glyph ID. Include lower ranges in bitmap lookup after sorting.
+            bool useLowestGlyph = embedded && !strict && count > 0 && records[0].First == startGlyph;
             // Batang has disjoint EBLC ranges in storage order instead of glyph order.
             if (embedded)
                 Array.Sort(records, (a, b) => a.First.CompareTo(b.First));
+            if (useLowestGlyph)
+                startGlyph = records[0].First;
             for (int i = 0; i < records.Length; i++)
             {
                 var (first, last, relative) = records[i];
+                if (first < startGlyph)
+                    throw new InvalidDataException("Bitmap glyph range starts below the strike minimum");
                 if (i > 0)
                 {
                     // FireflySung repeats one boundary glyph in adjacent EBLC ranges.
@@ -101,7 +105,18 @@ namespace RoyT.TrueType.Tables.Cblc
                 subtables[i] = IndexSubtable.FromReader(reader, first, last, indexEnd);
             }
 
-            return strike;
+            return new BitmapSize
+            {
+                Horizontal = horizontal,
+                Vertical = vertical,
+                StartGlyphIndex = startGlyph,
+                EndGlyphIndex = endGlyph,
+                PpemX = ppemX,
+                PpemY = ppemY,
+                BitDepth = bitDepth,
+                Flags = flags,
+                IndexSubtables = subtables,
+            };
         }
 
         public required SbitLineMetrics Horizontal { get; init; }

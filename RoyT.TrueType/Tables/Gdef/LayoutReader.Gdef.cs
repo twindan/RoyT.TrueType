@@ -11,6 +11,11 @@ namespace RoyT.TrueType.Tables.Layout
         {
             if (U16(0) != 1) throw new NotSupportedException("Unsupported GDEF version");
             var minor = U16(2);
+            // SnowHut starts its glyph class definition immediately after the
+            // ten-byte GDEF 1.0 header, in place of the mark attachment offset.
+            bool shortHeader = minor == 0 && U16(4) == 10;
+            if (shortHeader && Strict)
+                throw new InvalidDataException("GDEF glyph class definition overlaps the header");
             int attach = U16(6), caret = U16(8);
             int sets = minor >= 2 ? U16(12) : 0;
             if (sets != 0 && U16(sets) != 1)
@@ -30,7 +35,7 @@ namespace RoyT.TrueType.Tables.Layout
             {
                 MajorVersion = 1, MinorVersion = minor,
                 GlyphClassDef = ReadClassDef(0, 4),
-                MarkAttachClassDef = ReadClassDef(0, 10),
+                MarkAttachClassDef = shortHeader ? null : ReadClassDef(0, 10),
                 AttachCoverage = attachCoverage,
                 AttachPoints = attachCount == 0 ? [] : ReadArray(attach + 4, attachCount, 2,
                     p => Values(Offset(attach, p))),

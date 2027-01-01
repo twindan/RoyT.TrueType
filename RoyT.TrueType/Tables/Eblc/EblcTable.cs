@@ -8,6 +8,9 @@ namespace RoyT.TrueType.Tables.Eblc
     public sealed class EblcTable
     {
         public static EblcTable FromReader(FontReader reader, TableRecordEntry entry)
+            => FromReader(reader, entry, TrueTypeFontOpenFlags.None);
+
+        internal static EblcTable FromReader(FontReader reader, TableRecordEntry entry, TrueTypeFontOpenFlags flags)
         {
             using var bounds = reader.EnterTable(entry);
             var major = reader.ReadUInt16BigEndian();
@@ -18,7 +21,7 @@ namespace RoyT.TrueType.Tables.Eblc
             {
                 MajorVersion = major,
                 MinorVersion = minor,
-                Strikes = BitmapSize.ReadStrikes(reader, entry),
+                Strikes = BitmapSize.ReadStrikes(reader, entry, flags),
             };
         }
 

@@ -93,7 +93,7 @@ namespace RoyT.TrueType
             }
 
             var cblc = Read(TrueTypeTableNames.CBLC, CblcTable.FromReader);
-            var eblc = Read(TrueTypeTableNames.EBLC, EblcTable.FromReader);
+            var eblc = Read(TrueTypeTableNames.EBLC, (r, entry) => EblcTable.FromReader(r, entry, flags));
             var fvar = Read(TrueTypeTableNames.fvar, FvarTable.FromReader);
             var head = Read(TrueTypeTableNames.head, HeadTable.FromReader);
             var maxp = Read(TrueTypeTableNames.maxp, MaxpTable.FromReader);
